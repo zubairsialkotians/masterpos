@@ -9,6 +9,7 @@ import { api } from '../services/api';
 import { pickAndUpload } from '../services/images';
 import { currentLocation, parseLatLng, locationAvailable } from '../services/location';
 import { LocationMap } from '../components/LocationMap';
+import { QrDownload } from '../components/QrDownload';
 import { colors } from '../theme';
 
 // Owner: what customers see (logo, contact, notice), delivery rules, open/closed, bill caption
@@ -201,7 +202,10 @@ export default function SettingsScreen({ navigation }) {
         placeholder="https://instagram.com/yourshop" testID="qr-url"
         hint="A QR code for this link is printed on every bill. Customers scan it to open the link: your menu, Google reviews, Instagram, WhatsApp, payment page…" />
       {!!f.qr_url.trim() && (
-        <Field label="Text under the QR code" value={f.qr_label} onChangeText={set('qr_label')} maxLength={60} placeholder="Scan me" testID="qr-label" />
+        <>
+          <Field label="Text under the QR code" value={f.qr_label} onChangeText={set('qr_label')} maxLength={60} placeholder="Scan me" testID="qr-label" />
+          <QrDownload url={f.qr_url} label={f.qr_label || 'Scan me'} shopName={f.name} />
+        </>
       )}
       <Text style={{ fontWeight: '800', color: colors.text, marginTop: 4, marginBottom: 8 }}>Print the bill</Text>
       <Segmented value={f.bill_print} onChange={set('bill_print')}

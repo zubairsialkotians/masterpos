@@ -40,9 +40,11 @@ export function Catalogue({ width, header, onProductPress, onSizes, onRefresh, b
   const mains = catTree(cats.data || []);
   const activeMain = mainOf(cats.data || [], category);
 
-  const top = (
-    <View>
-      {header?.({ showCategory, contentWidth: gridW - pad * 2 })}
+  // Banners, notices… (scroll away)
+  const top = <View>{header?.({ showCategory, contentWidth: gridW - pad * 2 })}</View>;
+  // Search, categories and sub-categories: stick to the top once scrolled to
+  const bar = (
+    <View style={[st.bar, { marginHorizontal: -pad, paddingHorizontal: pad }]}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search products" />
       {mains.length > 0 && (
         <FlatList
@@ -50,6 +52,7 @@ export function Catalogue({ width, header, onProductPress, onSizes, onRefresh, b
           data={[{ id: 0, name: 'All' }, ...mains]}
           keyExtractor={(c) => String(c.id)}
           showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: 10, paddingBottom: 12 }}
           renderItem={({ item: c }) => {
             const active = activeMain === c.id;
@@ -71,19 +74,31 @@ export function Catalogue({ width, header, onProductPress, onSizes, onRefresh, b
     </View>
   );
 
+  // One list: [banners, sticky bar, rows of `cols` cards] so the bar can stick (stickyHeaderIndices = [1])
+  const rows = [];
+  for (let i = 0; i < p.items.length; i += cols) rows.push({ k: `row-${p.items[i].id}`, items: p.items.slice(i, i + cols) });
+  const data = [{ k: 'top' }, { k: 'bar' }, ...(rows.length ? rows : [{ k: 'empty' }])];
+
   return (
     <FlatList
       style={{ flex: 1 }}
-      key={cols}
-      data={p.items}
-      numColumns={cols}
-      keyExtractor={(x) => String(x.id)}
-      columnWrapperStyle={{ gap }}
+      data={data}
+      keyExtractor={(x) => x.k}
+      stickyHeaderIndices={[1]}
       contentContainerStyle={{ padding: pad, paddingBottom: bottomPadding, maxWidth, width: '100%', alignSelf: 'center' }}
       keyboardShouldPersistTaps="handled"
-      ListHeaderComponent={top}
-      ListEmptyComponent={p.loading ? <Loading /> : p.error ? <ErrorBox message={p.error} onRetry={p.reload} /> : <Empty icon="basket-outline" text={q ? 'No products match your search' : 'No products yet'} />}
-      renderItem={({ item }) => <ProductCard p={item} width={cardW} onSizes={onSizes} onPress={() => onProductPress?.(item)} />}
+      renderItem={({ item }) => {
+        if (item.k === 'top') return top;
+        if (item.k === 'bar') return bar;
+        if (item.k === 'empty') {
+          return p.loading ? <Loading /> : p.error ? <ErrorBox message={p.error} onRetry={p.reload} /> : <Empty icon="basket-outline" text={q ? 'No products match your search' : 'No products yet'} />;
+        }
+        return (
+          <View style={{ flexDirection: 'row', gap }}>
+            {item.items.map((x) => <ProductCard key={x.id} p={x} width={cardW} onSizes={onSizes} onPress={() => onProductPress?.(x)} />)}
+          </View>
+        );
+      }}
       onEndReached={p.loadMore}
       onEndReachedThreshold={0.4}
       ListFooterComponent={p.loadingMore ? <Loading /> : null}
@@ -93,6 +108,8 @@ export function Catalogue({ width, header, onProductPress, onSizes, onRefresh, b
 }
 
 const st = StyleSheet.create({
+  // The sticky search / categories bar: page background so the items scroll under it
+  bar: { backgroundColor: colors.background, paddingTop: 8, zIndex: 2 },
   cat: { width: 72, alignItems: 'center' },
   catImgWrap: { borderRadius: 20, borderWidth: 2, borderColor: 'transparent', padding: 2 },
   catImg: { width: 60, height: 60, borderRadius: 16 },
