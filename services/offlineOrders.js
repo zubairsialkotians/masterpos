@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, AuthError } from './api';
 import { getShopKey } from '../config';
+import { pkDateTime } from './format';
 
 /*
   Orders (and walk-in returns, kind: 'return') taken with no internet (MasterPOS staff checkout / Return mode).
@@ -24,10 +25,9 @@ export function onOfflineChange(fn) { listeners.add(fn); return () => listeners.
 // A ref the server has never seen: time + random, e.g. "M3K9X1AB-7Q2ZP0LD"
 export const newOrderRef = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`.toUpperCase();
 
-// This device's clock as the server stores times (shop time, "Y-m-d H:i:s")
+// This device's clock as the server stores times: Pakistan time, "Y-m-d H:i:s"
 export function localTime(d = new Date()) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return pkDateTime(d);
 }
 
 async function load() {

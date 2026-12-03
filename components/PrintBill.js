@@ -6,6 +6,7 @@ import { useAuth } from './AuthContext';
 import { getPrinter, savePrinter, printBill, openRawbtStore, desktopBridge, PAPERS, paperLabel, PRINT_WIDTHS, printWidth, PRINT_COLS, printCols } from '../services/printer';
 import { Chip } from './ui';
 import { colors } from '../theme';
+import { pkDateTime } from '../services/format';
 
 // print(order): prints the bill on this device's printer, with a clear message when it can't
 export function usePrintBill() {
@@ -35,7 +36,7 @@ export function PrintBillButton({ order, small, style, variant = 'primary', titl
 
 // A made-up order to check the printer
 const SAMPLE = {
-  order_no: 'TEST-001', created_at: new Date().toISOString().slice(0, 19).replace('T', ' '), status: 'confirmed', fulfilment: 'pickup',
+  order_no: 'TEST-001', created_at: pkDateTime(), status: 'confirmed', fulfilment: 'pickup',
   name: 'Test print', phone: '', address: '', note: '', payment_method: 'cod', payment_status: '',
   items: [{ name: 'Sample item', size: '', unit: 'piece', qty: 2, price: 250, line_total: 500 }],
   subtotal: 500, delivery_fee: 0, discount: 0, tax: 0, service: 0, total: 500, refunded: 0,

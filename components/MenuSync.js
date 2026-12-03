@@ -6,6 +6,7 @@ import { Card, Button, s } from './ui';
 import { catalogueStatus, onCatalogueChange, savedCatalogue, syncCatalogue, clearCatalogue } from '../services/catalogCache';
 import { confirmAction } from '../services/confirm';
 import { colors } from '../theme';
+import { niceDate, ymd } from '../services/format';
 
 // { saved, syncing, synced_at, products, categories, error }, kept up to date
 export function useCatalogueStatus() {
@@ -25,7 +26,7 @@ const when = (iso) => {
   if (mins < 1) return 'just now';
   if (mins < 60) return `${mins} min ago`;
   if (mins < 24 * 60) return `${Math.round(mins / 60)} h ago`;
-  return d.toLocaleDateString();
+  return niceDate(ymd(d), false);
 };
 
 export async function runSync() {

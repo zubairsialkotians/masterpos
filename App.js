@@ -13,6 +13,7 @@ import DismissKeyboard from './components/DismissKeyboard';
 import { VoiceOrderButton } from './components/VoiceOrder';
 import PrintHost from './components/PrintHost';
 import { OfflineSync } from './components/OfflineOrders';
+import { RiderTracker } from './components/RiderTracker';
 import { isSplit, panelWidth } from './components/CartPanel';
 import { Button } from './components/ui';
 import { APP_NAME } from './config';
@@ -205,6 +206,7 @@ export default function App() {
               <VoiceOverlay route={route} />
               <PrintHost />
               <OfflineSync />
+              <RiderTracker />
             </NavigationContainer>
           </CartProvider>
           <Toast />

@@ -73,3 +73,42 @@ export function parseLatLng(text) {
 export function shopPoint(shop) {
   return shop && shop.shop_lat != null && shop.shop_lng != null ? { lat: Number(shop.shop_lat), lng: Number(shop.shop_lng) } : null;
 }
+
+/*
+  Riders: permission check without asking, asking, and following the phone's position.
+  locationState() → 'ok' | 'ask' (not decided, can ask) | 'denied' (asked no: Settings only) | 'off' (GPS off) | 'unavailable'
+*/
+export async function locationState() {
+  if (!Location) return 'unavailable';
+  try {
+    const perm = await Location.getForegroundPermissionsAsync();
+    if (perm.status !== 'granted') return perm.canAskAgain === false ? 'denied' : 'ask';
+    if (!(await Location.hasServicesEnabledAsync())) return 'off';
+    return 'ok';
+  } catch (e) {
+    return 'unavailable';
+  }
+}
+
+export async function askLocation() {
+  if (!Location) return 'unavailable';
+  try {
+    await Location.requestForegroundPermissionsAsync();
+  } catch (e) { /* ignore */ }
+  return locationState();
+}
+
+// onPoint({ lat, lng, accuracy, heading }) as the phone moves (at most every ~30 s / 25 m); returns stop()
+export async function watchLocation(onPoint) {
+  if (!Location) return () => {};
+  const sub = await Location.watchPositionAsync(
+    { accuracy: Location.Accuracy.High, timeInterval: 30000, distanceInterval: 25 },
+    (pos) => onPoint({
+      lat: Math.round(pos.coords.latitude * 1e7) / 1e7,
+      lng: Math.round(pos.coords.longitude * 1e7) / 1e7,
+      accuracy: Math.round(pos.coords.accuracy || 0),
+      heading: pos.coords.heading != null && pos.coords.heading >= 0 ? Math.round(pos.coords.heading) : null,
+    }),
+  );
+  return () => { try { sub.remove(); } catch (e) { /* ignore */ } };
+}

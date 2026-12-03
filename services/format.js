@@ -16,9 +16,26 @@ export function qty(v) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
-export function ymd(d) {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/*
+  Pakistan time (UTC+5, no daylight saving) for every date and time the app makes, whatever timezone the
+  phone or computer is set to. The server saves and shows Pakistan time too.
+*/
+const PK_MS = 5 * 3600 * 1000;
+const pk = (d) => new Date((d ? d.getTime() : Date.now()) + PK_MS); // read with getUTC…
+
+// Date → "2026-11-13" in Pakistan
+export function ymd(d = new Date()) {
+  const p = pk(d);
+  return `${p.getUTCFullYear()}-${pad(p.getUTCMonth() + 1)}-${pad(p.getUTCDate())}`;
 }
+// Date → "2026-11-13 14:05:00" in Pakistan (how the server saves times)
+export function pkDateTime(d = new Date()) {
+  const p = pk(d);
+  return `${ymd(d)} ${pad(p.getUTCHours())}:${pad(p.getUTCMinutes())}:${pad(p.getUTCSeconds())}`;
+}
+// The moment Pakistan's day y-m-day starts (m 0-based; overflow is fine, e.g. day 0 = last day of the month before)
+const pkDayStart = (y, m, day) => new Date(Date.UTC(y, m, day) - PK_MS);
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -50,18 +67,21 @@ export const RANGE_LABELS = {
 export function rangeFor(key, custom = {}) {
   const now = new Date();
   const today = ymd(now);
-  const back = (days) => { const d = new Date(now); d.setDate(d.getDate() - days); return ymd(d); };
+  const p = pk(now);
+  const y = p.getUTCFullYear();
+  const m = p.getUTCMonth();
+  const back = (days) => ymd(new Date(now.getTime() - days * 86400000));
   switch (key) {
     case 'today': return { key, from: today, to: today };
     case 'yesterday': return { key, from: back(1), to: back(1) };
     case 'week': return { key, from: back(6), to: today };
-    case 'month': return { key, from: ymd(new Date(now.getFullYear(), now.getMonth(), 1)), to: today };
+    case 'month': return { key, from: ymd(pkDayStart(y, m, 1)), to: today };
     case 'last_month': return {
       key,
-      from: ymd(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
-      to: ymd(new Date(now.getFullYear(), now.getMonth(), 0)),
+      from: ymd(pkDayStart(y, m - 1, 1)),
+      to: ymd(pkDayStart(y, m, 0)),
     };
-    case 'year': return { key, from: `${now.getFullYear()}-01-01`, to: today };
+    case 'year': return { key, from: `${y}-01-01`, to: today };
     case 'custom': return { key, from: custom.from || '', to: custom.to || '' };
     default: return { key: 'all', from: '', to: '' };
   }

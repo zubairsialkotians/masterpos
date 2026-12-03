@@ -7,7 +7,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useBarcodeScanner } from '../components/scan';
 import { useAuth } from '../components/AuthContext';
 import { api } from '../services/api';
-import { money, qtyLabel, perUnit } from '../services/format';
+import { money, qtyLabel, perUnit, ymd } from '../services/format';
 import { round2 } from '../services/qty';
 import { colors } from '../theme';
 
@@ -16,9 +16,9 @@ import { colors } from '../theme';
   quantity, cost per unit, date, supplier. Saving adds the stock to the branch, keeps the item's cost price
   up to date, and can change its sale price. The purchase itself is its own record (Purchases list).
 */
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const today = () => ymd(new Date());
-const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); };
+// Pakistan dates (services/format)
+const today = () => ymd();
+const yesterday = () => ymd(new Date(Date.now() - 86400000));
 const num = (v) => (v === '' || v == null ? '' : String(v));
 
 export default function PurchaseFormScreen({ navigation, route }) {

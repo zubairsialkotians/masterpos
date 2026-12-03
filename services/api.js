@@ -176,6 +176,8 @@ export const api = {
   // Orders taken in the app (owner / branch admin / cashier)
   // offline_ref makes sending it again safe (the server returns the first order); 20 s, then it counts as no internet
   posPlace: (d) => request('POST', '/pos/orders/place', d, { timeout: 20000 }),
+  // Rider app: where the rider is now (customers see it while their order is on the way)
+  riderLocation: (d) => request('POST', '/team/location', d, { timeout: 15000 }),
   posReturn: (d) => request('POST', '/pos/returns/place', d, { timeout: 20000 }),
   posUpdate: (d) => post('/pos/orders/update', d),
   // Voice ordering: what was said + the cart and customer so far → { actions, products, customer, place_order, clear_cart, not_found, reply }
