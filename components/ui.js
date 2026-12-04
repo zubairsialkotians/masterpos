@@ -15,10 +15,11 @@ import { api } from '../services/api';
 
 export function Screen({
   title, subtitle, right, children, scroll = true, onRefresh, refreshing = false,
-  footer, back = true, padded = true,
+  footer, back = true, padded = true, onBack, backIcon = 'arrow-back',
 }) {
+  // onBack: the screen is shown in a side panel; its button closes the panel instead of going back
   const navigation = useNavigation();
-  const canBack = back && navigation.canGoBack();
+  const canBack = !!onBack || (back && navigation.canGoBack());
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={[padded && s.body, { paddingBottom: 32 }]}
@@ -33,8 +34,8 @@ export function Screen({
     <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
       <View style={s.header}>
         {canBack ? (
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.headerBack} hitSlop={10}>
-            <Ionicons name="arrow-back" size={20} color={colors.onBrand} />
+          <TouchableOpacity onPress={onBack || (() => navigation.goBack())} style={s.headerBack} hitSlop={10} testID={onBack ? 'panel-close' : undefined}>
+            <Ionicons name={backIcon} size={20} color={colors.onBrand} />
           </TouchableOpacity>
         ) : <View style={{ width: 4 }} />}
         <View style={{ flex: 1 }}>
@@ -217,11 +218,11 @@ export function KV({ label, value, bold, tone }) {
   );
 }
 
-export function ListItem({ title, subtitle, meta, right, rightSub, rightTone, onPress, onLongPress, icon, badge }) {
+export function ListItem({ title, subtitle, meta, right, rightSub, rightTone, onPress, onLongPress, icon, badge, active }) {
   const fg = { good: colors.success, bad: colors.danger, warn: colors.warning }[rightTone] || colors.text;
   const C = onPress ? TouchableOpacity : View;
   return (
-    <C style={s.item} onPress={onPress} onLongPress={onLongPress} activeOpacity={0.7}>
+    <C style={[s.item, active && { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primarySoft }]} onPress={onPress} onLongPress={onLongPress} activeOpacity={0.7}>
       {icon && <View style={s.itemIcon}><Ionicons name={icon} size={18} color={colors.primary} /></View>}
       <View style={{ flex: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

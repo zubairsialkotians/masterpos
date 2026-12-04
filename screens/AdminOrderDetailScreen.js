@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Modal, Linking, KeyboardAvoidingView } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { useNavigation } from '@react-navigation/native';
 import { Screen, Card, KV, Loading, ErrorBox, SectionTitle, Button, Footer, Field, SelectField, s } from '../components/ui';
 import { OrderItems, OrderTotals, StatusBadge } from '../components/orders';
 import { PaymentCard } from '../components/payments';
@@ -18,11 +19,23 @@ import { colors } from '../theme';
 
 const waNumber = (p) => (p || '').replace(/\D/g, '').replace(/^0/, '92');
 
-export default function AdminOrderDetailScreen({ navigation, route }) {
+export default function AdminOrderDetailScreen({ route }) {
+  return <OrderDetail id={route.params.id} />;
+}
+
+/*
+  One order, for staff. Its own page on phones; on wide screens the Orders page also shows it on the right
+  (onClose: the panel's close button, onChanged: the list refreshes after a change, tick: refresh with the list).
+*/
+export function OrderDetail({ id, onClose, onChanged, tick = 0 }) {
+  const navigation = useNavigation();
   const { isOwner, isCashier, branches } = useAuth();
-  const { data: o, loading, error, reload, refresh, refreshing, setData } = useLoad(
-    () => api.adminOrder(route.params.id).then((r) => r.order), [route.params.id],
+  const { data: o, loading, error, reload, refresh, refreshing, setData, silentReload } = useLoad(
+    () => api.adminOrder(id).then((r) => r.order), [id],
   );
+  const firstTick = useRef(tick);
+  useEffect(() => { if (tick !== firstTick.current) silentReload(); }, [tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const panel = onClose ? { onBack: onClose, backIcon: 'close' } : {};
   const [busy, setBusy] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -32,6 +45,7 @@ export default function AdminOrderDetailScreen({ navigation, route }) {
     try {
       const r = await fn();
       setData({ ...r.order, customer_orders: o.customer_orders });
+      onChanged?.();
       Toast.show({ type: 'success', text1: r.message });
       setCancelOpen(false);
       return true;
@@ -44,10 +58,13 @@ export default function AdminOrderDetailScreen({ navigation, route }) {
   };
   const setStatus = (status, why) => run(status, () => api.setOrderStatus(o.id, status, why));
   // Give to rider (shared with the kitchen panel); keeps the customer's order count shown here
-  const team = useTeamActions((order) => (order ? setData((prev) => ({ ...order, customer_orders: prev?.customer_orders })) : reload()));
+  const team = useTeamActions((order) => {
+    if (order) setData((prev) => ({ ...order, customer_orders: prev?.customer_orders })); else reload();
+    onChanged?.();
+  });
 
-  if (loading) return <Screen title="Order"><Loading /></Screen>;
-  if (error) return <Screen title="Order"><ErrorBox message={error} onRetry={reload} /></Screen>;
+  if (loading) return <Screen title="Order" {...panel}><Loading /></Screen>;
+  if (error) return <Screen title="Order" {...panel}><ErrorBox message={error} onRetry={reload} /></Screen>;
 
   const confirm = async () => {
     if (await confirmAction('Confirm this order?', `Stock will be taken from ${o.branch_name} and ${o.name} will be notified.`, 'Confirm')) setStatus('confirmed');
@@ -95,6 +112,7 @@ export default function AdminOrderDetailScreen({ navigation, route }) {
 
   return (
     <Screen
+      {...panel}
       title={o.order_no}
       subtitle={`${niceDate(o.created_at)} · ${o.branch_name}${o.created_by_name ? ` · by ${o.created_by_name}` : ''}`}
       right={<StatusBadge status={o.status} />}
