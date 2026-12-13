@@ -151,6 +151,16 @@ export const api = {
   stockMoves: (p) => get('/admin/stock/moves', p),
 
   customers: (p) => get('/admin/customers', p),
+  // Ledger (khata): accounts, statements, entries
+  ledger: (p) => get('/admin/ledger', p),
+  ledgerAccount: (id, p) => get('/admin/ledger/account', { id, ...p }),
+  saveLedgerAccount: (d) => post('/admin/ledger/account/save', d),
+  deleteLedgerAccount: (id) => post('/admin/ledger/account/delete', { id }),
+  saveLedgerEntry: (d) => post('/admin/ledger/entry/save', d),
+  deleteLedgerEntry: (id) => post('/admin/ledger/entry/delete', { id }),
+  // Checkout (delivery): past customers by name or phone → [{ name, phone, address, orders, last_order }]
+  customerSearch: (q) => get('/pos/customers/search', { q }),
+  ledgerBalance: (phone) => get('/pos/ledger/balance', { phone }),
   branches: () => get('/admin/branches'),
   saveBranch: (d) => post('/admin/branches/save', d),
   settings: () => get('/admin/settings'),

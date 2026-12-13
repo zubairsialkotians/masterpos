@@ -1,6 +1,6 @@
 import React, { forwardRef } from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { colors } from '../theme';
+import { paper as colors } from '../theme'; // bills are always black on white
 import { qrMatrix } from '../services/qr';
 import { DEVELOPER_LINE } from '../services/documents';
 
@@ -135,7 +135,7 @@ const st = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, borderBottomWidth: 2, borderBottomColor: colors.primary, paddingBottom: 10 },
   co: { flexDirection: 'row', gap: 8, alignItems: 'center', flexShrink: 1 },
   logo: { width: 52, height: 52 },
-  name: { fontSize: 16, fontWeight: '600', color: colors.black },
+  name: { fontSize: 16, fontWeight: '600', color: colors.heading },
   muted: { color: colors.muted, fontSize: 12 },
   title: { fontSize: 18, fontWeight: '600', color: colors.primary, letterSpacing: 1 },
   metaRow: { fontSize: 11, color: colors.text, textAlign: 'right' },

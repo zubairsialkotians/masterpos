@@ -18,11 +18,12 @@ import { colors } from '../theme';
 /*
   Table / list view for taking orders (desktop and tablets): the shop's items as rows, made for the keyboard.
   Type to search (name or item code), ↑ ↓ to pick a row, Enter to add it; click a row to add it too.
+  Rows show only for a search (or a scan): an empty box shows no items (the Visual view lists them all).
   A barcode scanner works here as everywhere (components/scan.js).
   Works on useCart(): the cart, or a return's own list (Return mode, no stock limits).
   onSizes(p): items with several sizes open the size picker.
 */
-export function ItemTable({ width, onSizes, bottomPadding = 30, header }) {
+export function ItemTable({ width, onSizes, onNamePress, bottomPadding = 30, header }) {
   const cart = useCart();
   const [category, setCategory] = useState(0);
   const [search, setSearch] = useState('');
@@ -37,7 +38,10 @@ export function ItemTable({ width, onSizes, bottomPadding = 30, header }) {
   const menu = useCatalogueStatus();
   const menuVersion = `${menu.saved}|${menu.synced_at}`;
   const cats = useLoad(() => api.categories().then((r) => r.categories), [menuVersion]);
-  const p = usePaged((page) => api.products({ page, per_page: 60, category_id: category, search: q }), 'products', [category, q, menuVersion]);
+  const searching = !!q;
+  const p = usePaged((page) => (searching
+    ? api.products({ page, per_page: 60, category_id: category, search: q })
+    : Promise.resolve({ products: [], has_more: false })), 'products', [category, q, menuVersion]);
   const mains = catTree(cats.data || []);
   const activeMain = mainOf(cats.data || [], category);
 
@@ -151,14 +155,16 @@ export function ItemTable({ width, onSizes, bottomPadding = 30, header }) {
       <FlatList
         ref={list}
         style={{ flex: 1 }}
-        data={p.items}
+        data={searching ? p.items : []}
         keyExtractor={(x) => String(x.id)}
         contentContainerStyle={{ padding: 14, paddingBottom: bottomPadding }}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={top}
         stickyHeaderIndices={Platform.OS === 'web' ? undefined : [0]}
         onScrollToIndexFailed={() => {}}
-        ListEmptyComponent={p.loading ? <Loading /> : p.error ? <ErrorBox message={p.error} onRetry={p.reload} /> : <Empty icon="basket-outline" text={q ? 'No items match your search' : 'No items yet'} />}
+        ListEmptyComponent={!searching
+          ? <Empty icon="search-outline" text="Type an item name or code (or scan a barcode) to find items" />
+          : p.loading ? <Loading /> : p.error ? <ErrorBox message={p.error} onRetry={p.reload} /> : <Empty icon="basket-outline" text="No items match your search" />}
         renderItem={({ item, index }) => {
           const sized = item.sizes?.length > 1;
           const oneSize = item.sizes?.length === 1 ? item.sizes[0].name : '';
@@ -174,7 +180,12 @@ export function ItemTable({ width, onSizes, bottomPadding = 30, header }) {
             >
               {wide && <Text style={[st.td, st.code, { color: colors.muted }]} numberOfLines={1}>{item.sku || '—'}</Text>}
               <View style={{ flex: 1 }}>
-                <Text style={[st.td, { fontWeight: '700' }]} numberOfLines={1}>{item.name}</Text>
+                {onNamePress ? (
+                  // The row adds the item; its name opens the product page
+                  <TouchableOpacity onPress={() => onNamePress(item)} activeOpacity={0.6} style={{ alignSelf: 'flex-start', maxWidth: '100%' }} testID={`name-${item.id}`}>
+                    <Text style={[st.td, { fontWeight: '700', textDecorationLine: 'underline', textDecorationColor: colors.border }]} numberOfLines={1}>{item.name}</Text>
+                  </TouchableOpacity>
+                ) : <Text style={[st.td, { fontWeight: '700' }]} numberOfLines={1}>{item.name}</Text>}
                 {sized && <Text style={st.sub} numberOfLines={1}>{item.sizes.map((z) => `${z.name} ${money(z.price)}`).join(' · ')}</Text>}
                 {!wide && !!item.sku && <Text style={st.sub}>{item.sku}</Text>}
               </View>
@@ -211,13 +222,13 @@ export function ItemTable({ width, onSizes, bottomPadding = 30, header }) {
 
 const st = StyleSheet.create({
   search: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1.5,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1.5,
     borderColor: colors.primary, paddingHorizontal: 12, height: 46, marginBottom: 10,
   },
   searchInput: { flex: 1, fontSize: 15, color: colors.text, height: '100%', outlineStyle: 'none' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   headRow: { paddingVertical: 8, backgroundColor: colors.black, borderTopLeftRadius: 10, borderTopRightRadius: 10, marginTop: 4 },
-  bodyRow: { paddingVertical: 8, minHeight: 52, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: colors.border },
+  bodyRow: { paddingVertical: 8, minHeight: 52, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
   hiRow: { backgroundColor: colors.primarySoft },
   th: { color: '#fff', fontWeight: '800', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.4 },
   td: { color: colors.text, fontSize: 14 },

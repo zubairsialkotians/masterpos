@@ -26,8 +26,10 @@ const TABS = [
 
 // Cashier's home too: the orders they took, with "New order"
 export default function AdminOrdersScreen({ navigation, route }) {
-  const { isOwner, isCashier } = useAuth();
-  const tabs = isCashier ? TABS.filter((t) => t.value !== 'pending') : TABS;
+  const { isOwner, isCashier, shop } = useAuth();
+  // Shop settings → "Cashiers see all orders": then a cashier sees the branch's orders, else only their own
+  const mineOnly = isCashier && !shop?.cashier_all_orders;
+  const tabs = mineOnly ? TABS.filter((t) => t.value !== 'pending') : TABS;
   // All orders by default (the home screen's New / In progress shortcuts open those tabs)
   const [status, setStatus] = useState(route.params?.status ?? '');
   const [takenBy, setTakenBy] = useState('');
@@ -60,7 +62,7 @@ export default function AdminOrdersScreen({ navigation, route }) {
   return (
     <View style={st.row}>
     <View style={{ flex: 1 }}>
-    <Screen title={route.params?.customerName ? `Orders · ${route.params.customerName}` : isCashier ? 'My orders' : 'Orders'}
+    <Screen title={route.params?.customerName ? `Orders · ${route.params.customerName}` : mineOnly ? 'My orders' : 'Orders'}
       back={!isCashier}
       right={isCashier ? <HeaderButton icon="person-circle-outline" onPress={() => navigation.navigate('Account')} /> : <BranchFilter value={branchId} onChange={setBranchId} />}
       onRefresh={p.refresh} refreshing={p.refreshing}>
@@ -79,7 +81,7 @@ export default function AdminOrdersScreen({ navigation, route }) {
           title={`${o.order_no} · ${o.name}`}
           badge={<StatusBadge status={o.status} />}
           subtitle={`${niceDate(o.created_at)} · ${o.item_count} item${o.item_count === 1 ? '' : 's'} · ${o.fulfilment === 'pickup' ? 'Pickup' : 'Delivery'}`}
-          meta={[o.phone, isOwner ? o.branch_name : null, !isCashier && o.created_by_name ? `By ${o.created_by_name}` : null, o.discount > 0 ? `Discount ${money(o.discount)}` : null, o.rider_name ? `Rider: ${o.rider_name}` : null, o.payment_method && o.payment_method !== 'cod'
+          meta={[o.phone, isOwner ? o.branch_name : null, !mineOnly && o.created_by_name ? `By ${o.created_by_name}` : null, o.discount > 0 ? `Discount ${money(o.discount)}` : null, o.rider_name ? `Rider: ${o.rider_name}` : null, o.payment_method && o.payment_method !== 'cod'
             ? `${o.payment_name}: ${{ awaiting: 'no screenshot yet', submitted: 'screenshot to check', verified: 'paid', rejected: 'not accepted' }[o.payment_status] || ''}`
             : null].filter(Boolean).join(' · ')}
           right={money(o.total)}

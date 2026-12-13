@@ -13,7 +13,7 @@ export default function DeveloperPromo({ style }) {
   const wa = phone.replace(/\D/g, '').replace(/^0/, '92');
   const open = (url) => Linking.openURL(url).catch(() => Toast.show({ type: 'error', text1: 'Could not open', text2: shown }));
   return (
-    <View style={[{ marginTop: 28, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center', gap: 8 }, style]}>
+    <View style={[{ marginTop: 28, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', gap: 8 }, style]}>
       <Ionicons name="phone-portrait-outline" size={24} color={colors.primary} />
       <Text style={{ fontWeight: '800', color: colors.text, textAlign: 'center' }}>Want your own shop app like this?</Text>
       <Text style={{ color: colors.muted, textAlign: 'center' }}>

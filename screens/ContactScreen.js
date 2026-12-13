@@ -131,7 +131,7 @@ const st = StyleSheet.create({
   rowValue: { fontSize: 15, color: colors.text, fontWeight: '700' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   link: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', borderWidth: 1, borderColor: colors.border,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
     borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
   },
   linkText: { fontWeight: '700', color: colors.text },

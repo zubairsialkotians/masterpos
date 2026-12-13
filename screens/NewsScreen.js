@@ -46,7 +46,7 @@ export default function NewsScreen({ navigation }) {
 }
 
 const st = StyleSheet.create({
-  card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', marginBottom: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', marginBottom: 12 },
   img: { width: '100%', aspectRatio: 16 / 9, backgroundColor: colors.background },
   title: { fontSize: 17, fontWeight: '800', color: colors.text },
   body: { fontSize: 14, color: colors.text, marginTop: 6, lineHeight: 20 },

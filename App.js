@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Image, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
-import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -17,7 +17,7 @@ import { RiderTracker } from './components/RiderTracker';
 import { isSplit, panelWidth } from './components/CartPanel';
 import { Button } from './components/ui';
 import { APP_NAME } from './config';
-import { colors } from './theme';
+import { colors, themeMode } from './theme';
 
 // The shop's catalogue, used by owner / branch admin / cashier to take orders (no customer checkout in MasterPOS)
 import HomeScreen from './screens/HomeScreen';
@@ -48,6 +48,9 @@ import BillScreen from './screens/BillScreen';
 import BranchesScreen from './screens/BranchesScreen';
 import BranchFormScreen from './screens/BranchFormScreen';
 import SettingsScreen from './screens/SettingsScreen';
+import LedgerScreen from './screens/LedgerScreen';
+import LedgerAccountScreen from './screens/LedgerAccountScreen';
+import LedgerAccountFormScreen from './screens/LedgerAccountFormScreen';
 import NewsScreen from './screens/NewsScreen';
 import NewsDetailScreen from './screens/NewsDetailScreen';
 import ContactScreen from './screens/ContactScreen';
@@ -67,6 +70,9 @@ import PurchaseFormScreen from './screens/PurchaseFormScreen';
 
 const Stack = createNativeStackNavigator();
 const navigationRef = createNavigationContainerRef();
+// Page background behind every screen follows the light / dark layout (no flash of the other colour)
+const baseNav = themeMode === 'dark' ? DarkTheme : DefaultTheme;
+const navTheme = { ...baseNav, colors: { ...baseNav.colors, primary: colors.primary, background: colors.background, card: colors.surface, text: colors.text, border: colors.border, notification: colors.brand } };
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -123,13 +129,13 @@ const ROUTES = {
   seller: { AdminOrders: AdminOrdersScreen, AdminOrderDetail: AdminOrderDetailScreen, PosOrder: PosOrderScreen, PosReturn: PosReturnScreen, Plan: PlanScreen },
   // Kitchen / rider panel (the shop admin can open the kitchen board too)
   team: { TeamHome: TeamHomeScreen, TeamOrderDetail: TeamOrderDetailScreen },
-  owner: { Team: TeamScreen, TeamForm: TeamFormScreen, Branches: BranchesScreen, BranchForm: BranchFormScreen, Settings: SettingsScreen, AdminNews: AdminNewsScreen, NewsForm: NewsFormScreen, AdminBanners: AdminBannersScreen, BannerForm: BannerFormScreen },
+  owner: { Team: TeamScreen, TeamForm: TeamFormScreen, Branches: BranchesScreen, BranchForm: BranchFormScreen, Settings: SettingsScreen, Ledger: LedgerScreen, LedgerAccount: LedgerAccountScreen, LedgerAccountForm: LedgerAccountFormScreen, AdminNews: AdminNewsScreen, NewsForm: NewsFormScreen, AdminBanners: AdminBannersScreen, BannerForm: BannerFormScreen },
 };
 
 // Shown while the shop info loads on first launch (after the native splash)
 function Splash({ shop, error, onRetry }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', padding: 24 }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, padding: 24 }}>
       {shop?.logo_url
         ? <Image source={{ uri: shop.logo_url }} style={{ width: 120, height: 120, borderRadius: 24 }} resizeMode="contain" />
         : <Image source={require('./assets/icon.png')} style={{ width: 110, height: 110, borderRadius: 24 }} />}
@@ -199,8 +205,8 @@ export default function App() {
       <DismissKeyboard>
         <AuthProvider>
           <CartProvider>
-            <NavigationContainer ref={navigationRef} onReady={track} onStateChange={track}>
-              <StatusBar style="dark" />
+            <NavigationContainer ref={navigationRef} theme={navTheme} onReady={track} onStateChange={track}>
+              <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} />
               <NotificationListeners />
               <Routes />
               <VoiceOverlay route={route} />

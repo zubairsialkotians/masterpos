@@ -295,7 +295,7 @@ const st = StyleSheet.create({
   status: { textAlign: 'center', color: colors.text, fontWeight: '600', minHeight: 22, paddingHorizontal: 8 },
   typeRow: { flexDirection: 'row', gap: 8, marginTop: 14, alignItems: 'center' },
   input: {
-    flex: 1, height: 46, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#f7fbf8', borderWidth: 1, borderColor: colors.border, color: colors.text,
+    flex: 1, height: 46, borderRadius: 14, paddingHorizontal: 14, backgroundColor: colors.inputBg, borderWidth: 1, borderColor: colors.border, color: colors.text,
   },
   send: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   tips: { padding: 12, borderRadius: 14, backgroundColor: colors.primarySoft },

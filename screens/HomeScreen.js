@@ -8,12 +8,13 @@ import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { IconBadge } from '../components/shop';
 import { Catalogue } from '../components/Catalogue';
 import { ItemTable } from '../components/ItemTable';
-import { useScanToCart } from '../components/scan';
+import { useScanToCart, addProductToOrder } from '../components/scan';
 import { useChordKeys, pendingKeys, SHORTCUTS_HINT } from '../components/keys';
 import { Segmented } from '../components/ui';
 import { MenuStrip, runSync } from '../components/MenuSync';
 import BannerSlider from '../components/BannerSlider';
 import { CartPanel, SizePicker, isSplit, panelWidth } from '../components/CartPanel';
+import { HeldOrdersButton } from '../components/HeldOrders';
 import { PanelCheckout } from '../components/PosCheckout';
 import { OfflineStrip, OfflineModeSwitch } from '../components/OfflineOrders';
 import { useLoad } from '../components/useData';
@@ -52,7 +53,12 @@ export default function HomeScreen({ navigation }) {
 
   // Barcode / QR scanner: adds the scanned item to the order
   const focused = useIsFocused();
-  const openSizes = (p) => (split ? setSizesOf(p) : navigation.navigate('Product', { id: p.id, product: p }));
+  // Staff taking orders never leave the order page: sizes open in a picker here (phones too)
+  const openSizes = (p) => (isSeller || split ? setSizesOf(p) : navigation.navigate('Product', { id: p.id, product: p }));
+  // Tap on a product's picture / card: staff add it to the order; others see its page
+  // Staff: tapping a product's name opens its page (tapping the card adds it)
+  const openProduct = (item) => navigation.navigate('Product', { id: item.id, product: item });
+  const onProductPress = (item) => (isSeller ? addProductToOrder(cart, item, setSizesOf) : navigation.navigate('Product', { id: item.id, product: item }));
   // (Table view reads the scanner itself: the code goes into its search box)
   useScanToCart({ onSizes: openSizes, enabled: !!isSeller && focused && !table });
 
@@ -92,6 +98,7 @@ export default function HomeScreen({ navigation }) {
             <Segmented value={view} onChange={setView} options={[{ value: 'grid', label: 'Visual' }, { value: 'table', label: 'Table / list' }]} />
           </View>
           <OfflineModeSwitch />
+          <HeldOrdersButton />
           {Platform.OS === 'web' && <Text style={st.keys} numberOfLines={2}>{SHORTCUTS_HINT}</Text>}
         </View>
       )}
@@ -154,14 +161,16 @@ export default function HomeScreen({ navigation }) {
             header={header({ showCategory: () => {}, contentWidth: width - sideW - 28 })}
             bottomPadding={(cart.count || split ? 90 : 30) + insets.bottom}
             onSizes={openSizes}
+            onNamePress={isSeller ? openProduct : undefined}
           />
         ) : (
           <Catalogue
             width={width - sideW}
             header={header}
             bottomPadding={(cart.count || split ? 90 : 30) + insets.bottom}
-            onSizes={split ? setSizesOf : undefined}
-            onProductPress={(item) => navigation.navigate('Product', { id: item.id, product: item })}
+            onSizes={isSeller || split ? setSizesOf : undefined}
+            onProductPress={onProductPress}
+            onNamePress={isSeller ? openProduct : undefined}
             onRefresh={() => { banners.reload(); reloadShop(); }}
           />
         )}
@@ -169,7 +178,7 @@ export default function HomeScreen({ navigation }) {
         ? <PanelCheckout width={sideW} onBack={() => setCheckingOut(false)} />
         : <CartPanel width={sideW} onCheckout={() => navigation.navigate('PosOrder')} onCheckoutHere={() => setCheckingOut(true)} />)}
       </View>
-      {split && <SizePicker product={sizesOf} onClose={() => setSizesOf(null)} />}
+      {(split || isSeller) && <SizePicker product={sizesOf} onClose={() => setSizesOf(null)} />}
 
       {cart.count > 0 && !split && (
         <TouchableOpacity style={[st.cartBar, { bottom: 18 + insets.bottom }]} onPress={() => navigation.navigate('Cart')} testID="cart-bar">

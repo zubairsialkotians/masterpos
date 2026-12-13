@@ -172,11 +172,11 @@ export function OfflineModeSwitch() {
 }
 
 const st2 = StyleSheet.create({
-  mode: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, backgroundColor: '#fff' },
+  mode: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface },
   modeOn: { backgroundColor: colors.warning, borderColor: colors.warning },
   modeText: { fontWeight: '800', fontSize: 13, color: colors.text },
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 16, fontWeight: '800', color: colors.black },
+  title: { fontSize: 16, fontWeight: '800', color: colors.heading },
   row: { borderTopWidth: 1, borderTopColor: colors.border, marginTop: 12, paddingTop: 10 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, marginBottom: 10 },
   stripText: { flex: 1, fontWeight: '700', fontSize: 13 },

@@ -4,7 +4,7 @@ import Toast from 'react-native-toast-message';
 import { Button, s } from './ui';
 import { qrMatrix, qrSvg } from '../services/qr';
 import { shareImage } from '../services/share';
-import { colors } from '../theme';
+import { paper as colors } from '../theme'; // QR card is always black on white
 
 /*
   Shop settings → QR code link: a preview of the QR code and a button to save it as an image,

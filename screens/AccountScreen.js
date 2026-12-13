@@ -5,6 +5,7 @@ import { Screen, Card, KV, Button, ListItem, SectionTitle } from '../components/
 import { useAuth } from '../components/AuthContext';
 import { MenuSyncCard } from '../components/MenuSync';
 import { PrinterCard } from '../components/PrintBill';
+import { LayoutSwitch } from '../components/LayoutSwitch';
 import { OfflineOrdersCard } from '../components/OfflineOrders';
 import { offlineStatus } from '../services/offlineOrders';
 import { confirmAction } from '../services/confirm';
@@ -35,7 +36,7 @@ export default function AccountScreen({ navigation }) {
   return (
     <Screen title="My account">
       <Card>
-        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.black }}>{user.name}</Text>
+        <Text style={{ fontSize: 18, fontWeight: '800', color: colors.heading }}>{user.name}</Text>
         <Text style={{ color: colors.muted, marginBottom: 6 }}>{user.email}</Text>
         {!!user.phone && <KV label="Phone" value={user.phone} />}
         <KV label="Shop" value={shop?.name || ''} />
@@ -50,6 +51,9 @@ export default function AccountScreen({ navigation }) {
       ) : null}
       {isSeller && <ListItem icon="ribbon-outline" title="Plan" subtitle="Orders and items this month, upgrade" onPress={() => navigation.navigate('Plan')} />}
       <ListItem icon="key-outline" title="Change password" onPress={() => navigation.navigate('Password')} />
+
+      <SectionTitle>Layout</SectionTitle>
+      <LayoutSwitch />
 
       {/* Owner / branch admin / cashier take orders from the menu: keep a copy on this device if they want */}
       {isSeller && (

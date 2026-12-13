@@ -71,5 +71,5 @@ function CustomItemForm({ visible, onClose }) {
 
 const st = StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(12,35,22,0.35)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 440, backgroundColor: '#fff', borderRadius: 22, padding: 18 },
+  card: { width: '100%', maxWidth: 440, backgroundColor: colors.surface, borderRadius: 22, padding: 18 },
 });

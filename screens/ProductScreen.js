@@ -70,14 +70,14 @@ export default function ProductScreen({ navigation, route }) {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Text style={{ color: colors.muted, fontSize: 12 }}>{sized ? `${qty} × ${size}` : qtyLabel(qty, shown.unit)}</Text>
-              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.black }}>{money(round2(qty * unitPrice))}</Text>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.heading }}>{money(round2(qty * unitPrice))}</Text>
             </View>
             <Button testID="add-to-cart" title={inCart ? 'Update cart' : 'Add to cart'} icon="cart" onPress={save} disabled={!qty || overMax || (sized && !size)} style={{ flex: 1.4 }} />
           </View>
         </Footer>
       ) : null}
     >
-      <View style={{ alignItems: 'center', backgroundColor: '#fff' }}>
+      <View style={{ alignItems: 'center', backgroundColor: colors.surface }}>
         <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ width: imgW }}
           onMomentumScrollEnd={(e) => setImg(Math.round(e.nativeEvent.contentOffset.x / imgW))}>
           {images.map((im, i) => <ProductImage key={i} uri={im.url} style={{ width: imgW, height: Math.min(imgW, 420) }} iconSize={60} />)}
@@ -149,14 +149,14 @@ export default function ProductScreen({ navigation, route }) {
 const st = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, paddingVertical: 8 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.border },
-  name: { fontSize: 21, fontWeight: '800', color: colors.black },
+  name: { fontSize: 21, fontWeight: '800', color: colors.heading },
   price: { fontSize: 20, fontWeight: '800', color: colors.primary },
   strike: { fontSize: 14, color: colors.faint, textDecorationLine: 'line-through' },
   off: { fontSize: 12, fontWeight: '800', color: colors.sale },
   label: { fontSize: 14, fontWeight: '800', color: colors.text, marginTop: 16, marginBottom: 8 },
   hint: { fontSize: 12, color: colors.muted, marginTop: 6 },
   outBox: { backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 12, marginTop: 14 },
-  size: { minWidth: 76, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: '#fff', alignItems: 'center' },
+  size: { minWidth: 76, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center' },
   sizeOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   sizeName: { fontSize: 16, fontWeight: '800', color: colors.text },
   sizePrice: { fontSize: 13, fontWeight: '700', color: colors.muted, marginTop: 2 },

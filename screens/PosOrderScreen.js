@@ -57,6 +57,8 @@ export default function PosOrderScreen({ navigation, route }) {
       : {
         item_id: it.item_id, size: it.size || '', name: it.name, unit: it.unit, price: it.price, image: it.image || '', qty: it.qty, was: it.list_price,
         min_qty: 1, qty_step: 1, max_qty: null, qty_options: [],
+        // Keeps the price the order was charged (incl. a price staff changed in the cart)
+        price_set: true, base: it.price,
       })));
     const ids = catalogueIds(editing.items.filter((it) => Number(it.item_id)));
     if (ids) api.products({ ids, per_page: 60 }).then((r) => edit.applyRules(r.products || [])).catch(() => {});
@@ -246,7 +248,7 @@ function EditItems({ visible, order, onClose }) {
         </View>
         <View style={{ flex: 1, flexDirection: 'row' }}>
           <Catalogue width={width - sideW} onSizes={setSizesOf} onProductPress={tap} bottomPadding={30 + insets.bottom} />
-          <CartPanel width={sideW} title="Order items" clearable={false} checkoutTitle="Done" checkoutIcon="checkmark"
+          <CartPanel width={sideW} title="Order items" clearable={false} charges={false} checkoutTitle="Done" checkoutIcon="checkmark"
             note="Save changes on the next screen to update the order." onCheckout={onClose} />
         </View>
         <SizePicker product={sizesOf} onClose={() => setSizesOf(null)} />

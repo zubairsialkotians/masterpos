@@ -12,7 +12,7 @@ import { DiscountNote } from './shop';
 import { usePrintBill } from './PrintBill';
 import { api } from '../services/api';
 import { newOrderRef, localTime, queueOrder, sendQueued } from '../services/offlineOrders';
-import { money, qtyLabel } from '../services/format';
+import { money, qtyLabel, niceDate } from '../services/format';
 import { round2, deliveryFee } from '../services/qty';
 import { colors } from '../theme';
 
@@ -79,16 +79,18 @@ export function usePosForm({ lines, editing = null }) {
 
   /*
     Cash the customer gives (optional; nothing typed = exactly the total).
-    Less than the total: the difference becomes a fixed discount, so the total is what was received
+    Takeaway, less than the total: the difference becomes a fixed discount, so the total is what was received
     (e.g. total 170, cash 150 → discount 20). With a % tax / service charge the discount is worked out so the
     final total still comes to the cash given.
+    Delivery, less than the total (0 too): the order keeps its total and the rest goes on the customer's ledger (credit).
   */
   const cashTyped = !editing && String(f.cash).trim() !== '';
   const cashIn = round2(Number(f.cash) || 0);
   const plain = calc(f);
+  const credit = cashTyped && f.fulfilment === 'delivery' && cashIn >= 0 && cashIn + 0.005 < plain.total;
   let eff = f;
   let short = 0;
-  if (cashTyped && cashIn > 0 && cashIn + 1e-9 < plain.total) {
+  if (!credit && cashTyped && cashIn > 0 && cashIn + 1e-9 < plain.total) {
     const withD = (D) => calc({ ...f, discount_type: 'fixed', discount_value: String(D) }).total;
     let lo = 0, hi = base;
     for (let i = 0; i < 50; i += 1) { const mid = (lo + hi) / 2; if (withD(mid) > cashIn) lo = mid; else hi = mid; }
@@ -98,12 +100,17 @@ export function usePosForm({ lines, editing = null }) {
     short = round2(plain.total - cashIn);
   }
   const { disc, tax, service, total } = calc(eff);
-  const received = cashTyped && cashIn > 0 ? cashIn : total;
+  const received = credit ? cashIn : cashTyped && cashIn > 0 ? cashIn : total;
   const change = round2(Math.max(0, received - total));
-  const cashError = cashTyped && cashIn <= 0 ? 'Enter the cash received, or leave it empty'
+  // On credit: what goes on the customer's ledger
+  const due = credit ? round2(total - cashIn) : 0;
+  const cashError = credit ? null
+    : cashTyped && cashIn <= 0 ? (f.fulfilment === 'delivery' ? 'Enter the cash received, or leave it empty' : 'Enter the cash received, or leave it empty (for credit choose Delivery)')
     : cashTyped && cashIn + 0.005 < total ? `Can't come down to ${money(cashIn)} (lowest ${money(total)})` : null;
   const moneyError = disc.error || tax.error || service.error || cashError;
   const needsContact = !editing && f.fulfilment === 'delivery' && (!f.phone.trim() || !f.address.trim());
+  // Delivery: the customer's ledger balance (by phone) before this order — shown at checkout, printed on the bill
+  const prev = useLedgerBalance(!editing && f.fulfilment === 'delivery' ? f.phone : '');
 
   // What the server takes: items + the charges that come to something.
   // price / delivery_fee only count for an order sent later from this device (offline), so its bill and the server agree
@@ -115,7 +122,7 @@ export function usePosForm({ lines, editing = null }) {
   });
   const placePayload = () => ({
     ...payload(), fulfilment: f.fulfilment, name: f.name, phone: f.phone, address: f.address, note: f.note, branch_id: f.branch_id,
-    delivery_fee: fee, offline_ref: ref, cash_received: received,
+    delivery_fee: fee, offline_ref: ref, cash_received: received, on_credit: credit ? 1 : 0,
   });
 
   // The bill of an order kept on this device (no internet): same fields as the server's order
@@ -129,11 +136,13 @@ export function usePosForm({ lines, editing = null }) {
       items: lines.map((l) => ({ name: l.name, size: l.size || '', unit: l.unit, qty: l.qty, price: l.price, line_total: round2(l.qty * l.price),
         list_price: Math.max(Number(l.was) || 0, Number(l.price) || 0), item_discount: lineDiscount(l)?.off || 0 })),
       subtotal, delivery_fee: fee, ...charge('discount', disc), ...charge('tax', tax), ...charge('service', service), total, refunded: 0,
-      cash_received: received, change,
+      cash_received: received, change, on_credit: credit, credit_due: due,
+      ledger: f.fulfilment === 'delivery' && (prev || due > 0)
+        ? { previous: prev ? prev.balance : 0, this_order: due, balance: round2((prev ? prev.balance : 0) + due) } : null,
     };
   };
 
-  return { f, eff, set, editing, subtotal, itemsDiscount, fee, disc, tax, service, total, received, change, short, cashError, moneyError, needsContact, payload, placePayload, localOrder };
+  return { f, eff, set, editing, billTotal: plain.total, subtotal, itemsDiscount, fee, disc, tax, service, total, received, change, short, credit, due, prev, cashError, moneyError, needsContact, payload, placePayload, localOrder };
 }
 
 /*
@@ -165,7 +174,8 @@ export function orderErrorToast(e, navigation, editing) {
 // cashRef: the Cash received box (Ctrl+A A focuses it)
 export function CheckoutFields({ form, cashRef }) {
   const { shop, isOwner } = useAuth();
-  const { f, eff, set, editing, subtotal, itemsDiscount, fee, disc, tax, service, total, change, short, cashError } = form;
+  const { f, eff, set, editing, billTotal, subtotal, itemsDiscount, fee, disc, tax, service, total, change, short, credit, due, prev, cashError } = form;
+  const delivery = f.fulfilment === 'delivery';
   return (
     <>
       {!editing && (
@@ -173,6 +183,7 @@ export function CheckoutFields({ form, cashRef }) {
           <SectionTitle>Customer</SectionTitle>
           <Segmented value={f.fulfilment} onChange={set('fulfilment')}
             options={[{ value: 'pickup', label: 'Takeaway / counter' }, ...(shop?.delivery !== false ? [{ value: 'delivery', label: 'Delivery' }] : [])]} />
+          {delivery && <CustomerFinder onPick={(c) => { set('name')(c.name || ''); set('phone')(c.phone || ''); if (c.address) set('address')(c.address); }} />}
           <Field label="Name" value={f.name} onChangeText={set('name')} placeholder="Walk-in customer" />
           <Field label={f.fulfilment === 'delivery' ? 'Phone' : 'Phone (optional)'} value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad"
             hint="A customer with this phone sees the order in their account" />
@@ -200,17 +211,140 @@ export function CheckoutFields({ form, cashRef }) {
       {/* Last: the cash the customer gives and the change to give back (optional; empty = the exact total) */}
       {!editing && (
         <Card>
-          <Field ref={cashRef} label="Cash received (optional)" value={f.cash} onChangeText={(v) => set('cash')(v.replace(/[^0-9.]/g, ''))}
+          <Field ref={cashRef} label={delivery ? 'Cash received (less or 0 = on credit)' : 'Cash received (optional)'} value={f.cash} onChangeText={(v) => set('cash')(v.replace(/[^0-9.]/g, ''))}
             placeholder={`${money(total)} (exact amount)`} keyboardType="decimal-pad" error={cashError} style={{ marginBottom: 8 }} testID="cash-received" />
+          <CashHints bill={billTotal} value={f.cash} onPick={(n) => set('cash')(String(n))} />
           {short > 0 && !cashError && (
             <Text style={[s.itemMeta, { color: colors.warning, fontWeight: '700', marginBottom: 6 }]}>
               {money(short)} short: added to the discount, so the total is {money(total)}.
             </Text>
           )}
-          <KV label="Change to return" value={money(change)} bold tone={change > 0 ? 'good' : undefined} />
+          {credit ? (
+            <View style={st.credit} testID="credit-due">
+              <KV label="On credit (to the customer's ledger)" value={money(due)} bold tone="bad" />
+              <Text style={st.creditNote}>
+                {f.phone.trim()
+                  ? `Added to ${f.name.trim() || 'this customer'}'s ledger (phone ${f.phone.trim()}).`
+                  : 'Enter the customer\'s phone: the credit is kept by phone number.'}
+              </Text>
+              {!!prev && <Text style={st.creditNote}>{prevText(prev)} · after this order: {balanceText(round2(prev.balance + due))}</Text>}
+            </View>
+          ) : (
+            <>
+              <KV label="Change to return" value={money(change)} bold tone={change > 0 ? 'good' : undefined} />
+              {!!prev && <Text style={[st.creditNote, { marginTop: 4 }]}>{prevText(prev)}</Text>}
+            </>
+          )}
         </Card>
       )}
     </>
+  );
+}
+
+/*
+  Delivery: find a customer who ordered before (or is registered / in the ledger) by name or phone.
+  The list drops down under the search; tapping one fills name, phone and address.
+*/
+function CustomerFinder({ onPick }) {
+  const [q, setQ] = useState('');
+  const [list, setList] = useState(null); // null = not searched
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) { setList(null); setLoading(false); return undefined; }
+    let live = true;
+    setLoading(true);
+    const t = setTimeout(() => {
+      api.customerSearch(term)
+        .then((r) => { if (live) setList(r.customers || []); })
+        .catch(() => { if (live) setList([]); })
+        .finally(() => { if (live) setLoading(false); });
+    }, 300);
+    return () => { live = false; clearTimeout(t); };
+  }, [q]);
+  const pick = (c) => { onPick(c); setQ(''); setList(null); };
+
+  return (
+    <View style={{ marginTop: 10, marginBottom: 6 }}>
+      <View style={st.findBox}>
+        <Ionicons name="search" size={18} color={colors.muted} />
+        <Field value={q} onChangeText={setQ} placeholder="Find old customer by name or phone" autoCorrect={false}
+          style={{ flex: 1, marginBottom: 0 }} inputStyle={st.findInput} testID="customer-find" />
+        {loading ? <Ionicons name="hourglass-outline" size={16} color={colors.faint} />
+          : !!q && <TouchableOpacity onPress={() => setQ('')} hitSlop={8}><Ionicons name="close-circle" size={18} color={colors.faint} /></TouchableOpacity>}
+      </View>
+      {list && (
+        <View style={st.drop}>
+          {!list.length && !loading && <Text style={[s.itemMeta, { padding: 12 }]}>No customer found. Type the details below.</Text>}
+          <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{ maxHeight: 260 }}>
+            {list.map((c, i) => (
+              <TouchableOpacity key={`${c.phone}-${i}`} onPress={() => pick(c)} style={[st.dropRow, i > 0 && st.dropBorder]} testID={`customer-pick-${i}`}>
+                <Ionicons name="person-circle-outline" size={26} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontWeight: '800', color: colors.text }} numberOfLines={1}>{c.name || 'No name'}  <Text style={{ fontWeight: '600', color: colors.muted }}>{c.phone}</Text></Text>
+                  {!!c.address && <Text style={s.itemMeta} numberOfLines={1}>{c.address}</Text>}
+                  {c.orders > 0 && <Text style={[s.itemMeta, { fontSize: 11 }]}>{c.orders} order{c.orders === 1 ? '' : 's'}{c.last_order ? ` · last ${niceDate(c.last_order, false)}` : ''}</Text>}
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// The ledger balance of the customer with this phone (delivery checkout), or null
+function useLedgerBalance(phone) {
+  const { isOwner, isSeller } = useAuth();
+  const [acc, setAcc] = useState(null);
+  const digits = String(phone || '').replace(/\D/g, '');
+  useEffect(() => {
+    setAcc(null);
+    if (!isSeller || digits.length < 10) return undefined;
+    let live = true;
+    const t = setTimeout(() => {
+      api.ledgerBalance(phone).then((r) => { if (live) setAcc(r.account && Math.abs(r.account.balance) > 0.004 ? r.account : null); }).catch(() => {});
+    }, 400);
+    return () => { live = false; clearTimeout(t); };
+  }, [digits, isSeller, isOwner]); // eslint-disable-line react-hooks/exhaustive-deps
+  return acc;
+}
+const balanceText = (b) => (b > 0.004 ? `${money(b)} to receive` : b < -0.004 ? `${money(-b)} to pay` : 'settled');
+const prevText = (a) => `${a.name} already: ${balanceText(a.balance)}`;
+
+/*
+  What the customer may hand over for this bill: the exact amount, then the bill rounded up to the
+  notes people pay with (50, 100, 500, 1000, 5000). Bill 990 → 990, 1000, 5000. Bill 50 → 50, 100, 500, 1000, 5000.
+*/
+const NOTES = [50, 100, 500, 1000, 5000];
+export function cashOptions(bill) {
+  const b = round2(Number(bill) || 0);
+  if (b <= 0) return [];
+  const out = [b];
+  NOTES.forEach((n) => out.push(Math.ceil(b / n - 1e-9) * n));
+  // Bills over 5000: also the next 5000s
+  if (b > 5000) out.push(Math.ceil(b / 5000 - 1e-9) * 5000 + 5000);
+  return [...new Set(out.map(round2))].sort((x, y) => x - y).slice(0, 6);
+}
+
+// Tap one to fill Cash received (the change shows under it)
+function CashHints({ bill, value, onPick }) {
+  const list = cashOptions(bill);
+  if (!list.length) return null;
+  const typed = round2(Number(value) || 0);
+  return (
+    <View style={st.hints} testID="cash-hints">
+      <Text style={st.hintLabel}>Customer may give:</Text>
+      {list.map((n) => {
+        const on = String(value).trim() !== '' && typed === n;
+        return (
+          <TouchableOpacity key={n} onPress={() => onPick(n)} style={[st.hint, on && st.hintOn]} testID={`cash-hint-${n}`}>
+            <Text style={[st.hintText, on && { color: colors.onBrand }]}>{n === round2(Number(bill)) ? `${money(n)} exact` : money(n)}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
   );
 }
 
@@ -296,12 +430,12 @@ export function PanelCheckout({ width, onBack, bottomInset = true }) {
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 12 }}>
         <Card style={{ paddingVertical: 4 }}>
           {cart.lines.map((l, i) => (
-            <View key={`${l.item_id}|${l.size || ''}`} style={{ flexDirection: 'row', gap: 8, paddingVertical: 7, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
+            <View key={`${l.item_id}|${l.size || ''}`} style={{ flexDirection: 'row', gap: 8, paddingVertical: 5, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text }}><Text style={{ fontWeight: '800' }}>{qtyLabel(l.qty, l.unit)}</Text>  {lineName(l)}</Text>
+                <Text style={{ color: colors.text, fontSize: 13 }}><Text style={{ fontWeight: '800' }}>{qtyLabel(l.qty, l.unit)}</Text>  {lineName(l)}</Text>
                 <DiscountNote d={lineDiscount(l)} unit={l.size ? '' : l.unit} />
               </View>
-              <Text style={{ fontWeight: '700', color: colors.text }}>{money(round2(l.qty * l.price))}</Text>
+              <Text style={{ fontWeight: '700', color: colors.text, fontSize: 13 }}>{money(round2(l.qty * l.price))}</Text>
             </View>
           ))}
         </Card>
@@ -318,13 +452,26 @@ export function PanelCheckout({ width, onBack, bottomInset = true }) {
 }
 
 const st = StyleSheet.create({
+  credit: { backgroundColor: colors.dangerSoft, borderRadius: 12, padding: 10, marginTop: 4 },
+  findBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: colors.primary, borderRadius: 12,
+    backgroundColor: colors.surface, paddingHorizontal: 10 },
+  findInput: { borderWidth: 0, backgroundColor: 'transparent', paddingHorizontal: 0 },
+  drop: { borderWidth: 1, borderColor: colors.border, borderRadius: 12, backgroundColor: colors.surface, marginTop: 6, overflow: 'hidden' },
+  dropRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10 },
+  dropBorder: { borderTopWidth: 1, borderTopColor: colors.border },
+  creditNote: { color: colors.muted, fontSize: 12, marginTop: 2 },
   panel: {
-    backgroundColor: '#fff', borderLeftWidth: 1, borderLeftColor: colors.border, paddingHorizontal: 14, paddingTop: 14,
+    backgroundColor: colors.surface, borderLeftWidth: 1, borderLeftColor: colors.border, paddingHorizontal: 10, paddingTop: 10,
     shadowColor: colors.shadow, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: -3, height: 0 }, elevation: 6,
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  back: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-  title: { fontSize: 19, fontWeight: '900', color: colors.black },
-  sub: { color: colors.muted, fontSize: 13, marginTop: 1 },
-  foot: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  back: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+  title: { fontSize: 16, fontWeight: '900', color: colors.heading },
+  sub: { color: colors.muted, fontSize: 12, marginTop: 1 },
+  foot: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
+  hints: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: -2, marginBottom: 10 },
+  hintLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginRight: 2 },
+  hint: { paddingHorizontal: 10, height: 30, borderRadius: 15, borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.primarySoft, justifyContent: 'center' },
+  hintOn: { backgroundColor: colors.primary },
+  hintText: { color: colors.primaryDark, fontWeight: '800', fontSize: 13 },
 });

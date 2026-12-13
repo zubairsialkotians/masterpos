@@ -34,7 +34,9 @@ export const customLine = ({ id, name, price, qty = 1 }) => ({
 // What the server takes for a line (shared by orders, offline orders and order changes)
 export const linePayload = (l) => (l.custom
   ? { custom: 1, name: l.name, qty: l.qty, price: l.price }
-  : { item_id: l.item_id, size: l.size || '', qty: l.qty, price: l.price, list_price: Math.max(Number(l.was) || 0, Number(l.price) || 0) });
+  : { item_id: l.item_id, size: l.size || '', qty: l.qty, price: l.price, list_price: Math.max(Number(l.was) || 0, Number(l.price) || 0), ...(l.price_set ? { price_set: 1 } : {}) });
+// Staff changed this line's price in the cart (base: the menu price before the change)
+export const isPriceChanged = (l) => !!l.price_set && Math.abs((Number(l.price) || 0) - (Number(l.base) || 0)) > 0.001;
 // Catalogue item ids only (custom items aren't on the server's list)
 export const catalogueIds = (lines) => [...new Set(lines.filter((l) => !l.custom).map((l) => l.item_id))].join(',');
 export const lineName = (l) => (l.size ? `${l.name} (${l.size})` : l.name);
@@ -76,7 +78,9 @@ export function useLineStore(initial = []) {
     setLines((prev) => {
       const cur = prev.find((l) => same(l, p.id, size));
       if (!cur) return [...prev, lineFrom(p, qty, size)];
-      return prev.map((l) => (same(l, p.id, size) ? { ...lineFrom(p, l.qty + qty, size), price: l.price } : l));
+      return prev.map((l) => (same(l, p.id, size)
+        ? { ...lineFrom(p, l.qty + qty, size), price: l.price, ...(l.price_set ? { price_set: true, base: l.base, disc_label: '' } : {}) }
+        : l));
     });
   }, []);
 
@@ -91,6 +95,20 @@ export function useLineStore(initial = []) {
   }, []);
 
   const remove = useCallback((itemId, size = '') => setLines((prev) => prev.filter((l) => !same(l, itemId, size))), []);
+  // Staff: a new price for one line (null = back to the menu price). The server keeps it (price_set).
+  const setPrice = useCallback((itemId, size, price) => {
+    setLines((prev) => prev.map((l) => {
+      if (!same(l, itemId, size)) return l;
+      if (l.custom) return price == null ? l : { ...l, price: round2(Number(price) || 0) };
+      const base = l.price_set ? Number(l.base) || 0 : Number(l.price) || 0;
+      if (price == null || Math.abs(Number(price) - base) < 0.001) {
+        const { price_set, base: _b, ...rest } = l; // eslint-disable-line no-unused-vars
+        return { ...rest, price: base };
+      }
+      return { ...l, price: round2(Number(price) || 0), price_set: true, base, disc_label: '' };
+    }));
+  }, []);
+
   // A custom item (name + price) as its own line
   const addCustom = useCallback((c) => setLines((prev) => [...prev, customLine(c)]), []);
   const clearLines = useCallback(() => setLines([]), []);
@@ -106,7 +124,12 @@ export function useLineStore(initial = []) {
         const sized = (p.sizes || []).length > 0;
         return sized ? !!sizeOf(p, l.size) : !l.size;
       })
-      .map((l) => (l.custom ? l : { ...lineFrom(byId[l.item_id], l.qty, l.size), qty: l.qty })));
+      .map((l) => {
+        if (l.custom) return l;
+        const fresh = { ...lineFrom(byId[l.item_id], l.qty, l.size), qty: l.qty };
+        // A price staff changed stays; only the menu price under it is refreshed
+        return l.price_set ? { ...fresh, price: l.price, price_set: true, base: fresh.price, disc_label: '' } : fresh;
+      }));
   }, []);
 
   // Only the quantity rules and photo (keeps prices and lines no longer in the catalogue: placed orders)
@@ -119,13 +142,13 @@ export function useLineStore(initial = []) {
   }, []);
 
   return useMemo(() => ({
-    lines, setLines, add, addCustom, setQty, remove, clear: clearLines, sync, applyRules,
+    lines, setLines, add, addCustom, setQty, setPrice, remove, clear: clearLines, sync, applyRules,
     count: lines.length,
     // qtyOf(id): all sizes together; qtyOf(id, size): that size only
     qtyOf: (id, size) => lines.filter((l) => l.item_id === id && (size === undefined || (l.size || '') === (size || '')))
       .reduce((a, l) => a + l.qty, 0),
     subtotal: round2(lines.reduce((a, l) => a + round2(l.qty * l.price), 0)),
-  }), [lines, add, addCustom, setQty, remove, clearLines, sync, applyRules]);
+  }), [lines, add, addCustom, setQty, setPrice, remove, clearLines, sync, applyRules]);
 }
 
 export function CartProvider({ children }) {
@@ -160,8 +183,14 @@ export function CartProvider({ children }) {
     ...prev, ...Object.fromEntries(Object.entries(fields || {}).filter(([k, v]) => k in EMPTY_DRAFT && (replace || (v !== '' && v != null)))),
   })), []);
 
-  const value = useMemo(() => ({ ...store, loaded: loadedKey === cartKey, clear, draft, setDraft }),
-    [store, loadedKey, cartKey, clear, draft, setDraft]);
+  // Resume a held order: its items and customer details replace the current ones
+  const restore = useCallback((held) => {
+    setLines(Array.isArray(held?.lines) ? held.lines : []);
+    setDraftState({ ...EMPTY_DRAFT, ...Object.fromEntries(Object.entries(held?.draft || {}).filter(([k]) => k in EMPTY_DRAFT)) });
+  }, [setLines]);
+
+  const value = useMemo(() => ({ ...store, loaded: loadedKey === cartKey, clear, draft, setDraft, restore }),
+    [store, loadedKey, cartKey, clear, draft, setDraft, restore]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

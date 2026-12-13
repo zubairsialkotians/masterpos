@@ -44,7 +44,7 @@ export default function AdminBannersScreen({ navigation }) {
 
 const st = StyleSheet.create({
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 12,
     borderWidth: 1, borderColor: colors.border, padding: 10, marginBottom: 10,
   },
   thumb: { width: 96, height: 48, borderRadius: 8, backgroundColor: colors.background },

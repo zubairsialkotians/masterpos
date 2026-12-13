@@ -86,6 +86,27 @@ export async function findByCode(code) {
 }
 
 /*
+  Add one of item p to the order being taken (lines = useCart()): the first amount, or one more step if it is there already.
+  Several sizes: onSizes(p) to choose one. Returns true when added. Shared by scanning and the search suggestions.
+*/
+export function addProductToOrder(lines, p, onSizes) {
+  if (p.sizes?.length > 1) { if (onSizes) onSizes(p); else Toast.show({ type: 'info', text1: `${p.name}: choose a size` }); return false; }
+  if (!lines.returning && !p.in_stock) { Toast.show({ type: 'error', text1: `${p.name} is out of stock` }); return false; }
+  const size = p.sizes?.length === 1 ? p.sizes[0].name : '';
+  const have = lines.qtyOf(p.id, size);
+  const step = size ? 1 : (p.qty_options?.length ? p.qty_options[0] : minOf(p));
+  const next = have ? (size ? have + 1 : nextQty(have, p)) : step;
+  if (!lines.returning && p.max_qty != null && next > p.max_qty + 1e-9) {
+    Toast.show({ type: 'error', text1: `Only ${p.max_qty} ${p.unit} of ${p.name} in stock` });
+    return false;
+  }
+  if (have) lines.setQty(p.id, next, p, size);
+  else lines.add(p, step, size);
+  Toast.show({ type: 'success', text1: `${p.name} added`, visibilityTime: 1200 });
+  return true;
+}
+
+/*
   Scanning adds the item to the order being taken (useCart: the cart, or a return's own list).
   Each scan adds one more (pieces) or one more step (kg / litre). Items with several sizes open the size picker (onSizes).
 */
@@ -101,20 +122,7 @@ export function useScanToCart({ onSizes, enabled = true } = {}) {
     try {
       const p = await findByCode(code);
       if (!p) { Toast.show({ type: 'error', text1: 'No item with this code', text2: code, visibilityTime: 3000 }); return; }
-      const lines = cartRef.current;
-      if (p.sizes?.length > 1) { if (onSizes) onSizes(p); else Toast.show({ type: 'info', text1: `${p.name}: choose a size` }); return; }
-      if (!lines.returning && !p.in_stock) { Toast.show({ type: 'error', text1: `${p.name} is out of stock` }); return; }
-      const size = p.sizes?.length === 1 ? p.sizes[0].name : '';
-      const have = lines.qtyOf(p.id, size);
-      const step = size ? 1 : (p.qty_options?.length ? p.qty_options[0] : minOf(p));
-      const next = have ? (size ? have + 1 : nextQty(have, p)) : step;
-      if (!lines.returning && p.max_qty != null && next > p.max_qty + 1e-9) {
-        Toast.show({ type: 'error', text1: `Only ${p.max_qty} ${p.unit} of ${p.name} in stock` });
-        return;
-      }
-      if (have) lines.setQty(p.id, next, p, size);
-      else lines.add(p, step, size);
-      Toast.show({ type: 'success', text1: `${p.name} added`, visibilityTime: 1200 });
+      addProductToOrder(cartRef.current, p, onSizes);
     } catch (e) {
       Toast.show({ type: 'error', text1: 'Could not look up the code', text2: e.message });
     } finally {

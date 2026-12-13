@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, Image, Switch } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { LayoutSwitch } from '../components/LayoutSwitch';
 import { Screen, Field, Button, Footer, SectionTitle, Card, Loading, ErrorBox, Chip, ChipRow, Segmented, s } from '../components/ui';
 import { PAY_TYPES } from '../components/payments';
 import { useLoad } from '../components/useData';
@@ -10,11 +11,12 @@ import { pickAndUpload } from '../services/images';
 import { currentLocation, parseLatLng, locationAvailable } from '../services/location';
 import { LocationMap } from '../components/LocationMap';
 import { QrDownload } from '../components/QrDownload';
+import { billHeaderLines, DEFAULT_BILL_HEADER } from '../services/documents';
 import { colors } from '../theme';
 
 // Owner: what customers see (logo, contact, notice), delivery rules, open/closed, bill caption
 export default function SettingsScreen({ navigation }) {
-  const { setShop } = useAuth();
+  const { setShop, branches } = useAuth();
   const { data, loading, error, reload } = useLoad(() => api.settings().then((r) => r.settings));
   const [f, setF] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -30,6 +32,8 @@ export default function SettingsScreen({ navigation }) {
         tax_type: data.tax_type || '', tax_value: data.tax_value ? String(data.tax_value) : '',
         bill_print: data.bill_print === 'manual' ? 'manual' : 'auto',
         qr_url: data.qr_url || '', qr_label: data.qr_label || '',
+        bill_name: data.bill_name || '', bill_header: data.bill_header || '', bill_logo: data.bill_logo !== false,
+        cashier_all_orders: !!data.cashier_all_orders,
         shop_loc: data.shop_lat != null && data.shop_lng != null ? `${data.shop_lat}, ${data.shop_lng}` : '',
         delivery_range_km: data.delivery_range_km ? String(data.delivery_range_km) : '', out_of_range_message: data.out_of_range_message || '',
         service_type: data.service_type || '', service_value: data.service_value ? String(data.service_value) : '',
@@ -75,7 +79,7 @@ export default function SettingsScreen({ navigation }) {
     try {
       const keys = ['phone', 'whatsapp', 'address', 'notice', 'delivery_fee', 'free_delivery_over', 'min_order', 'pickup', 'is_open', 'closed_message', 'order_prefix', 'bill_caption', 'logo_id',
         'about', 'email', 'hours', 'map_url', 'website', 'facebook', 'instagram', 'cod', 'pay_accounts',
-        'tax_type', 'tax_value', 'service_type', 'service_value', 'bill_print', 'qr_url', 'qr_label', 'delivery_range_km', 'out_of_range_message'];
+        'tax_type', 'tax_value', 'service_type', 'service_value', 'bill_print', 'qr_url', 'qr_label', 'bill_name', 'bill_header', 'bill_logo', 'delivery_range_km', 'out_of_range_message', 'cashier_all_orders'];
       const r = await api.saveSettings({
         ...Object.fromEntries(keys.map((k) => [k, typeof f[k] === 'boolean' ? (f[k] ? 1 : 0) : f[k]])),
         shop_lat: at ? at.lat : '', shop_lng: at ? at.lng : '',
@@ -97,6 +101,9 @@ export default function SettingsScreen({ navigation }) {
           hint={f.is_open ? 'Turn off to stop new orders (e.g. at night)' : 'Customers can browse but not order'} />
         {!f.is_open && <Field label="Message to customers" value={f.closed_message} onChangeText={set('closed_message')} placeholder="We open at 9 am" style={{ marginTop: 8, marginBottom: 0 }} />}
       </Card>
+
+      <SectionTitle>Layout</SectionTitle>
+      <LayoutSwitch />
 
       <SectionTitle>Logo</SectionTitle>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -196,8 +203,15 @@ export default function SettingsScreen({ navigation }) {
       <ChargeField title="Service charge" k="service" f={f} set={set} />
 
       <SectionTitle>Orders & bills</SectionTitle>
+      <Card>
+        <Toggle label="Cashiers see all orders" value={f.cashier_all_orders} onChange={set('cashier_all_orders')}
+          hint={f.cashier_all_orders
+            ? 'Cashiers see every order of their branch (online and taken by anyone).'
+            : 'Cashiers see only the orders they took themselves.'} />
+      </Card>
       <Field label="Order number prefix" value={f.order_prefix} onChangeText={(v) => set('order_prefix')(v.toUpperCase())} autoCapitalize="characters" maxLength={8} placeholder="e.g. MM-" hint="Orders are numbered MM-00001, MM-00002…" />
-      <Field label="Bill caption" value={f.bill_caption} onChangeText={set('bill_caption')} multiline maxLength={300} placeholder="Thank you for shopping with us!" />
+      <BillHeader f={f} set={set} branch={(branches || []).find((b) => b.is_main) || (branches || [])[0]} />
+      <Field label="Bill caption (bottom of the bill)" value={f.bill_caption} onChangeText={set('bill_caption')} multiline maxLength={300} placeholder="Thank you for shopping with us!" />
       <Field label="QR code link (optional)" value={f.qr_url} onChangeText={set('qr_url')} autoCapitalize="none" autoCorrect={false} keyboardType="url"
         placeholder="https://instagram.com/yourshop" testID="qr-url"
         hint="A QR code for this link is printed on every bill. Customers scan it to open the link: your menu, Google reviews, Instagram, WhatsApp, payment page…" />
@@ -244,5 +258,46 @@ function Toggle({ label, value, onChange, hint }) {
       </View>
       <Switch value={!!value} onValueChange={onChange} />
     </View>
+  );
+}
+
+/*
+  Bill header: shown on every bill (printed, shared image / PDF). Empty fields = the default
+  (shop name, logo, and the branch's name, address and phone).
+*/
+function BillHeader({ f, set, branch }) {
+  const b = { branch_name: branch?.name || 'Main branch', branch_address: branch?.address || f.address || '', branch_phone: branch?.phone || f.phone || '' };
+  const lines = billHeaderLines({ bill_header: f.bill_header }, b);
+  const name = f.bill_name.trim() || f.name;
+  const custom = !!(f.bill_name.trim() || f.bill_header.trim() || !f.bill_logo);
+  return (
+    <Card testID="bill-header">
+      <Text style={{ fontWeight: '800', color: colors.text, marginBottom: 2 }}>Bill header</Text>
+      <Text style={[s.itemMeta, { marginBottom: 10 }]}>The top of every bill. Leave the boxes empty to use the default.</Text>
+
+      {/* Preview (with the main branch) */}
+      <View style={{ alignItems: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 12, backgroundColor: '#fff' }}>
+        {f.bill_logo && !!f.logo_url && <Image source={{ uri: f.logo_url }} style={{ width: 54, height: 54, marginBottom: 6 }} resizeMode="contain" />}
+        <Text style={{ fontWeight: '900', fontSize: 17, color: '#000', textAlign: 'center' }}>{name}</Text>
+        {lines.map((l, i) => <Text key={i} style={{ color: '#333', fontSize: 13, textAlign: 'center' }}>{l}</Text>)}
+        <Text style={[s.itemMeta, { marginTop: 6, fontSize: 11 }]}>{custom ? 'Your header' : 'Default header'}</Text>
+      </View>
+
+      <Toggle label="Show the logo on bills" value={f.bill_logo} onChange={set('bill_logo')} hint={f.logo_url ? 'On by default' : 'Add a logo above to print it'} />
+      <Field label="Name on the bill" value={f.bill_name} onChangeText={set('bill_name')} maxLength={80} placeholder={f.name} testID="bill-name"
+        hint="Empty = the shop name" style={{ marginTop: 10 }} />
+      <Field label="Lines under the name" value={f.bill_header} onChangeText={set('bill_header')} multiline maxLength={400} testID="bill-header-lines"
+        placeholder={'Branch name\nAddress\nPh: phone'}
+        hint="One line each: address, phone, NTN / tax number, slogan… Use {branch}, {address}, {phone} for the branch that took the order. Empty = branch name, address and phone." />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {!f.bill_header.trim() && (
+          <Button small variant="ghost" icon="create-outline" title="Start from the default" onPress={() => set('bill_header')(DEFAULT_BILL_HEADER)} style={{ flex: 1 }} />
+        )}
+        {custom && (
+          <Button small variant="outline" icon="refresh-outline" title="Back to default" style={{ flex: 1 }}
+            onPress={() => { set('bill_name')(''); set('bill_header')(''); set('bill_logo')(true); }} />
+        )}
+      </View>
+    </Card>
   );
 }

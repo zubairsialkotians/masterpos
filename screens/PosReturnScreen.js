@@ -11,7 +11,7 @@ import { ItemTable } from '../components/ItemTable';
 import { useScanToCart } from '../components/scan';
 import { Segmented } from '../components/ui';
 import { OfflineModeSwitch } from '../components/OfflineOrders';
-import { SizePicker, panelWidth, SPLIT_MIN_WIDTH } from '../components/CartPanel';
+import { SizePicker, panelWidth, SPLIT_MIN_WIDTH, useScrollToNewLine } from '../components/CartPanel';
 import { useLineStore, LinesScope, useCart, lineKey, lineName } from '../components/CartContext';
 import { useAuth } from '../components/AuthContext';
 import { usePrintBill } from '../components/PrintBill';
@@ -95,7 +95,7 @@ function ReturnTaking({ navigation }) {
       )}
       {!split && (
         <Modal visible={review} animationType="slide" onRequestClose={() => setReview(false)}>
-          <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: '#fff' }}>
+          <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.surface }}>
             <ReturnPanel width={width} onDone={done} onBack={() => setReview(false)} />
           </View>
         </Modal>
@@ -106,6 +106,7 @@ function ReturnTaking({ navigation }) {
 
 function ReturnPanel({ width, onDone, onBack }) {
   const lines = useCart();
+  const scroll = useScrollToNewLine(lines.count);
   const { isOwner, shop, user, branches } = useAuth();
   const { print } = usePrintBill();
   const insets = useSafeAreaInsets();
@@ -204,7 +205,7 @@ function ReturnPanel({ width, onDone, onBack }) {
           <Text style={[s.itemMeta, { textAlign: 'center' }]}>Items you tap appear here. Mark each one good (back to stock) or damaged.</Text>
         </View>
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 4 }} keyboardShouldPersistTaps="handled">
+        <ScrollView {...scroll} style={{ flex: 1 }} contentContainerStyle={{ paddingVertical: 4 }} keyboardShouldPersistTaps="handled">
           {lines.lines.map((l, i) => {
             const k = lineKey(l.item_id, l.size);
             const ok = good(l);
@@ -255,9 +256,9 @@ function ReturnPanel({ width, onDone, onBack }) {
 }
 
 const st = StyleSheet.create({
-  panel: { backgroundColor: '#fff', borderLeftWidth: 1, borderLeftColor: colors.border, paddingHorizontal: 14, paddingTop: 14 },
+  panel: { backgroundColor: colors.surface, borderLeftWidth: 1, borderLeftColor: colors.border, paddingHorizontal: 14, paddingTop: 14 },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
-  title: { fontSize: 19, fontWeight: '900', color: colors.black },
+  title: { fontSize: 19, fontWeight: '900', color: colors.heading },
   sub: { color: colors.muted, fontSize: 13, marginTop: 1 },
   clear: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 32, borderRadius: 16, backgroundColor: colors.dangerSoft },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },

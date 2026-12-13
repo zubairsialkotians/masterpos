@@ -140,8 +140,8 @@ export function localProducts(d, p = {}) {
   }
   if (p.featured) list = list.filter((x) => x.featured);
   const q = String(p.search || '').trim().toLowerCase();
-  // Name, or the exact barcode / item code (like the server)
-  if (q) list = list.filter((x) => x.name.toLowerCase().includes(q) || (x.sku && String(x.sku).toLowerCase() === q));
+  // Name, or the barcode / item code from its start (like the server)
+  if (q) list = list.filter((x) => x.name.toLowerCase().includes(q) || (x.sku && String(x.sku).toLowerCase().startsWith(q)));
   if (p.ids) {
     const ids = new Set(String(p.ids).split(',').map(Number).filter(Boolean));
     list = list.filter((x) => ids.has(x.id));

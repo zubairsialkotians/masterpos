@@ -3,8 +3,11 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, KV, Footer, Button, Empty, s } from '../components/ui';
 import { ProductImage, QtyStepper, DiscountNote } from '../components/shop';
-import { useCart, lineKey, lineName, catalogueIds, lineDiscount } from '../components/CartContext';
+import { useCart, lineKey, lineName, catalogueIds, lineDiscount, isPriceChanged } from '../components/CartContext';
+import { PriceTag } from '../components/PriceEdit';
 import { CustomItemButton } from '../components/CustomItem';
+import { CartTotals, useCartCharges } from '../components/CartTotals';
+import { HoldButton } from '../components/HeldOrders';
 import { useAuth } from '../components/AuthContext';
 import { api } from '../services/api';
 import { money, perUnit } from '../services/format';
@@ -15,6 +18,7 @@ export default function CartScreen({ navigation }) {
   const cart = useCart();
   const { shop, isSeller } = useAuth();
   const [checking, setChecking] = useState(false);
+  const staffCharges = useCartCharges();
 
   // Bring prices and stock up to date
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function CartScreen({ navigation }) {
       subtitle={`${cart.count} item${cart.count === 1 ? '' : 's'}${checking ? ' · checking prices…' : ''}`}
       footer={(
         <Footer>
-          <Button testID="checkout" title={`${isSeller ? 'Customer & charges' : 'Checkout'} · ${money(isSeller ? cart.subtotal : charges.total)}`} icon="arrow-forward"
+          <Button testID="checkout" title={`${isSeller ? 'Customer & charges' : 'Checkout'} · ${money(isSeller ? staffCharges.total : charges.total)}`} icon="arrow-forward"
             disabled={belowMin || overStock.length > 0 || (!isSeller && !shop?.is_open)} onPress={() => navigation.navigate(isSeller ? 'PosOrder' : 'Checkout')} />
           {!isSeller && !shop?.is_open && <Text style={{ color: colors.danger, textAlign: 'center', marginTop: 6 }}>The shop is closed right now.</Text>}
         </Footer>
@@ -65,7 +69,7 @@ export default function CartScreen({ navigation }) {
         const over = overItem(l);
         return (
           <Card key={lineKey(l.item_id, l.size)} style={{ flexDirection: 'row', gap: 12, padding: 10 }}>
-            <TouchableOpacity onPress={() => !l.custom && navigation.navigate('Product', { id: l.item_id })} disabled={!!l.custom}>
+            <TouchableOpacity onPress={() => !l.custom && navigation.navigate('Product', { id: l.item_id })} disabled={!!l.custom || isSeller}>
               <ProductImage uri={l.image} style={{ width: 70, height: 70, borderRadius: 10 }} iconSize={24} />
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
@@ -73,8 +77,10 @@ export default function CartScreen({ navigation }) {
                 <Text style={[s.itemTitle, { flex: 1 }]} numberOfLines={2}>{lineName(l)}</Text>
                 <TouchableOpacity onPress={() => cart.remove(l.item_id, l.size)} hitSlop={8}><Ionicons name="close" size={18} color={colors.faint} /></TouchableOpacity>
               </View>
-              <Text style={s.itemMeta}>{l.size ? `${money(l.price)} each` : perUnit(l.price, l.unit)}</Text>
-              <DiscountNote d={lineDiscount(l)} unit={l.size ? '' : l.unit} />
+              {isSeller
+                ? <View style={{ marginTop: 2, marginBottom: 2 }}><PriceTag line={l} /></View>
+                : <Text style={s.itemMeta}>{l.size ? `${money(l.price)} each` : perUnit(l.price, l.unit)}</Text>}
+              {!isPriceChanged(l) && <DiscountNote d={lineDiscount(l)} unit={l.size ? '' : l.unit} />}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <View style={{ width: 150 }}><QtyStepper small editable={!!isSeller} product={l} qty={l.qty} onChange={(q) => cart.setQty(l.item_id, q, undefined, l.size)} testID={`line-${l.item_id}${l.size ? `-${l.size}` : ''}`} /></View>
                 <Text style={{ flex: 1, textAlign: 'right', fontWeight: '800', color: colors.text, marginTop: 8 }}>{money(round2(l.qty * l.price))}</Text>
@@ -88,8 +94,10 @@ export default function CartScreen({ navigation }) {
       {isSeller && <CustomItemButton title="Add a custom item" style={{ alignSelf: 'flex-start', marginBottom: 12 }} />}
       {isSeller ? (
         <Card>
-          <KV label="Items" value={money(cart.subtotal)} bold />
-          <Text style={s.itemMeta}>Next: takeaway or delivery, customer details, discount, tax and service charge.</Text>
+          <CartTotals />
+          <Text style={[s.itemMeta, { marginTop: 6 }]}>Next: takeaway or delivery, customer details and discount.</Text>
+          <HoldButton label="Hold this order (take the next one)" style={{ alignSelf: 'flex-start', marginTop: 10, height: 34, paddingHorizontal: 12 }}
+            onHeld={() => navigation.navigate('Home')} />
         </Card>
       ) : (
       <Card>

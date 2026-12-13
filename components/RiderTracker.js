@@ -93,7 +93,7 @@ export function RiderTracker() {
 const st = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', padding: 28 },
   icon: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  title: { fontSize: 22, fontWeight: '900', color: colors.black, textAlign: 'center' },
+  title: { fontSize: 22, fontWeight: '900', color: colors.heading, textAlign: 'center' },
   text: { fontSize: 15, color: colors.muted, textAlign: 'center', marginTop: 8, lineHeight: 21 },
   note: { fontSize: 12, color: colors.faint, textAlign: 'center', marginTop: 16 },
 });

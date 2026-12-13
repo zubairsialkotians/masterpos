@@ -95,7 +95,12 @@ export function OrderTotals({ order, showProfit }) {
       {order.tax > 0 && <KV label={`Tax${order.tax_type === 'percent' ? ` (${Number(order.tax_value)}%)` : ''}`} value={`+${money(order.tax)}`} />}
       {order.service > 0 && <KV label={`Service charge${order.service_type === 'percent' ? ` (${Number(order.service_value)}%)` : ''}`} value={`+${money(order.service)}`} />}
       <KV label="Total" value={money(order.total)} bold />
-      {order.cash_received > 0 && (
+      {order.on_credit ? (
+        <>
+          <KV label="Cash received" value={money(order.cash_received || 0)} />
+          <KV label="On credit (customer's ledger)" value={money(order.credit_due || 0)} bold tone="bad" />
+        </>
+      ) : order.cash_received > 0 && (
         <>
           <KV label="Cash received" value={money(order.cash_received)} />
           <KV label="Change given" value={money(order.change)} />

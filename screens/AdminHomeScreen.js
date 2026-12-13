@@ -19,6 +19,7 @@ const TILES = [
   { key: 'Customers', icon: 'people-outline', label: 'Customers' },
   { key: 'Returns', icon: 'return-down-back-outline', label: 'Returns' },
   { key: 'Reviews', icon: 'star-outline', label: 'Reviews' },
+  { key: 'Ledger', icon: 'book-outline', label: 'Ledger (khata)', owner: true },
   { key: 'Expenses', icon: 'trending-down-outline', label: 'Expenses' },
   { key: 'Reports', icon: 'bar-chart-outline', label: 'Reports' },
   { key: 'TeamHome', icon: 'restaurant-outline', label: 'Kitchen board' },

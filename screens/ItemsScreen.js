@@ -109,7 +109,7 @@ const st = StyleSheet.create({
   hiddenBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.warningSoft, borderRadius: 12, padding: 10, marginBottom: 10 },
   hiddenText: { flex: 1, color: colors.warning, fontWeight: '600', fontSize: 13 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 34, paddingHorizontal: 12, borderRadius: 17, alignSelf: 'center' },
-  toggleHide: { backgroundColor: '#fff', borderWidth: 1.5, borderColor: colors.border },
+  toggleHide: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.border },
   toggleShow: { backgroundColor: colors.brand },
   toggleText: { fontWeight: '800', fontSize: 13 },
 });

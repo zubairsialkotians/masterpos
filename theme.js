@@ -47,7 +47,13 @@ export const colors = {
   primaryDark: shade(primary, 0.35),
   primarySoft: tint(brand, lightBrand ? 0.7 : 0.88),
   black: '#0c2316',
+  // Titles and big numbers (same as black in the light layout; white in the dark one)
+  heading: '#0c2316',
   surface: '#ffffff',
+  // Second-level fill: image placeholders, selected options
+  surface2: '#f1f3f5',
+  // Text boxes
+  inputBg: '#f7fbf8',
   background: '#f2f8f3',
   border: '#dcebdf',
   text: '#13261b',
@@ -63,6 +69,7 @@ export const colors = {
   sale: '#e11d48',
   ...desk,
 };
+if (desk.black) colors.heading = desk.black;
 
 export const statusColors = {
   pending:          { fg: '#b45309', bg: '#fdf1e2' },
@@ -76,3 +83,56 @@ export const statusColors = {
   active:           { fg: '#15803d', bg: '#e7f6ec' },
   inactive:         { fg: '#64748b', bg: '#eef1f5' },
 };
+
+// ---------- Light / dark layout (Settings → Layout) ----------
+// Bills, QR codes and print previews always use the light colours: black on white paper.
+export const paper = { ...colors };
+
+// Dark layout: near-black background, dark cards, light text; the brand stays for buttons,
+// text/icons use a brighter green so they read on black.
+const darkColors = {
+  onBlack: '#ffffff',
+  primary: lightBrand ? brand : tint(brand, 0.35),
+  primaryDark: lightBrand ? tint(brand, 0.35) : tint(brand, 0.55),
+  primarySoft: '#183324',
+  black: '#2a3430',
+  heading: '#ffffff',
+  surface: '#161c19',
+  surface2: '#1f2723',
+  inputBg: '#1b221f',
+  background: '#0c100e',
+  border: '#2b3530',
+  text: '#eaf1ed',
+  muted: '#9aa9a1',
+  faint: '#66756d',
+  shadow: '#000000',
+  success: '#3ccf74',
+  successSoft: '#12301f',
+  danger: '#ff6b5e',
+  dangerSoft: '#3a1714',
+  warning: '#f0a040',
+  warningSoft: '#3a2a12',
+  sale: '#ff3b5c',
+};
+const darkStatus = {
+  pending:          { fg: '#f0a040', bg: '#3a2a12' },
+  confirmed:        { fg: '#7aa7ff', bg: '#16233f' },
+  ready_for_delivery: { fg: '#3fd0bd', bg: '#0f2f2b' },
+  out_for_delivery: { fg: '#b794ff', bg: '#2a1d47' },
+  ready:            { fg: '#b794ff', bg: '#2a1d47' },
+  delivered:        { fg: '#3ccf74', bg: '#12301f' },
+  completed:        { fg: '#ffffff', bg: '#15803d' },
+  cancelled:        { fg: '#ff6b5e', bg: '#3a1714' },
+  active:           { fg: '#3ccf74', bg: '#12301f' },
+  inactive:         { fg: '#9aa9a1', bg: '#232b27' },
+};
+
+export let themeMode = 'light';
+// Called once at start-up (index.js), before any screen is loaded, so every style picks up these colours.
+export function applyThemeMode(mode) {
+  themeMode = mode === 'dark' ? 'dark' : 'light';
+  if (themeMode === 'dark') {
+    Object.assign(colors, darkColors);
+    Object.assign(statusColors, darkStatus);
+  }
+}

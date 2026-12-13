@@ -30,9 +30,31 @@ import { round2 } from './qty';
 
 // Plain number for table cells (the currency is in the column header)
 export const num = (v) => (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+/*
+  Bill header (Shop settings → Bill header). By default: the shop's name and logo, then the branch's name,
+  address and phone. Each shop can set its own name for the bill, its own lines (with {branch} {address} {phone}
+  filled in for the branch that made the order) and hide the logo.
+*/
 const companyOf = (shop = {}) => ({
-  name: shop.name || '', logo_url: shop.logo_url || '', support_phone: shop.phone || '', bill_caption: shop.bill_caption || '',
+  name: String(shop.bill_name || '').trim() || shop.name || '',
+  logo_url: shop.bill_logo === false ? '' : shop.logo_url || '',
+  support_phone: shop.phone || '', bill_caption: shop.bill_caption || '',
 });
+export const DEFAULT_BILL_HEADER = '{branch}\n{address}\nPh: {phone}';
+// b: { branch_name, branch_address, branch_phone } (an order, a return, or a branch for the preview)
+export function billHeaderLines(shop = {}, b = {}) {
+  const custom = String(shop.bill_header || '').trim();
+  if (!custom) return [b.branch_name, b.branch_address, b.branch_phone ? `Ph: ${b.branch_phone}` : ''].filter(Boolean);
+  const fill = { branch: b.branch_name, address: b.branch_address, phone: b.branch_phone };
+  return custom.split('\n')
+    .map((line) => {
+      const tokens = line.match(/\{(branch|address|phone)\}/gi) || [];
+      // A line made only for a value that's missing (e.g. "Ph: {phone}" with no phone) is left out
+      if (tokens.length && tokens.every((t) => !fill[t.slice(1, -1).toLowerCase()])) return '';
+      return line.replace(/\{(branch|address|phone)\}/gi, (_, k) => fill[k.toLowerCase()] || '').replace(/\s{2,}/g, ' ').trim();
+    })
+    .filter(Boolean);
+}
 
 /*
   Return slip for a walk-in return (Return mode). Printed like a bill: shaped like an order with is_return,
@@ -45,7 +67,7 @@ export function buildReturnSlip(r, shop) {
     title: 'RETURN',
     stamp: '',
     company: companyOf(shop),
-    from: [r.branch_name, r.branch_address, r.branch_phone ? `Ph: ${r.branch_phone}` : ''].filter(Boolean),
+    from: billHeaderLines(shop, r),
     meta: [['Return', r.return_no], ['Date', niceDate(r.created_at)], ...(r.by ? [['By', r.by]] : [])],
     blocks: [{
       columns: [
@@ -88,7 +110,11 @@ export function buildBill(o, shop) {
     { label: 'Total', value: money(o.total), bold: true, big: true },
   ];
   // Counter orders: the cash given and the change given back
-  if (o.cash_received > 0) {
+  if (o.on_credit) {
+    // Delivery on credit: what was received and what the customer still owes (kept in the shop's ledger)
+    totals.push({ label: 'Cash received', value: money(o.cash_received || 0), divider: true });
+    totals.push({ label: 'Balance due (credit)', value: money(o.credit_due != null ? o.credit_due : round2(Math.max(0, o.total - (o.cash_received || 0)))), bold: true });
+  } else if (o.cash_received > 0) {
     totals.push({ label: 'Cash received', value: money(o.cash_received), divider: true });
     totals.push({ label: 'Change', value: money(round2(Math.max(0, o.cash_received - o.total))), bold: true });
   }
@@ -96,11 +122,22 @@ export function buildBill(o, shop) {
     totals.push({ label: 'Refunded (returns)', value: `-${money(o.refunded)}`, tone: 'bad', divider: true });
     totals.push({ label: 'Net paid', value: money(o.total - o.refunded), bold: true });
   }
+  // Delivery: the customer's account with the shop (ledger), last on the bill — who has to pay whom, and how much
+  const L = o.fulfilment === 'delivery' && !cancelled ? o.ledger : null;
+  if (L) {
+    const prev = round2(Number(L.previous) || 0);
+    const now = round2(Number(L.balance) || 0);
+    if (Math.abs(prev) > 0.004) totals.push({ label: prev > 0 ? 'Previous balance (you owe)' : 'Previous balance (we owe you)', value: money(Math.abs(prev)), divider: true });
+    if (L.this_order > 0.004) totals.push({ label: 'This order on credit', value: `+${money(L.this_order)}`, divider: Math.abs(prev) <= 0.004 });
+    totals.push(now > 0.004 ? { label: 'You have to pay', value: money(now), bold: true, big: true, divider: !(Math.abs(prev) > 0.004 || L.this_order > 0.004) }
+      : now < -0.004 ? { label: 'We have to pay you', value: money(-now), bold: true, big: true, divider: !(Math.abs(prev) > 0.004 || L.this_order > 0.004) }
+        : { label: 'Your balance', value: 'Settled', bold: true, divider: !(Math.abs(prev) > 0.004 || L.this_order > 0.004) });
+  }
   return {
     title: 'BILL',
     stamp: cancelled ? 'CANCELLED' : '',
     company: companyOf(shop),
-    from: [o.branch_name, o.branch_address, o.branch_phone ? `Ph: ${o.branch_phone}` : ''].filter(Boolean),
+    from: billHeaderLines(shop, o),
     meta: [
       ['Order', o.order_no],
       ['Date', niceDate(o.created_at)],

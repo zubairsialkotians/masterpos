@@ -37,7 +37,7 @@ export default function TeamOrderDetailScreen({ route }) {
       footer={buttons ? <Footer>{buttons}</Footer> : null}
     >
       <Card>
-        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.black }}>{o.name}</Text>
+        <Text style={{ fontSize: 17, fontWeight: '800', color: colors.heading }}>{o.name}</Text>
         <Text style={s.itemSub}>{o.phone}</Text>
         <Text style={[s.itemSub, { color: colors.text, marginTop: 6 }]}>
           {pickup ? `Customer picks up from ${o.branch_name}` : `Deliver to: ${o.address}`}

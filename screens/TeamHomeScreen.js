@@ -76,7 +76,7 @@ function TeamOrderCard({ order: o, rider, actions, onPress }) {
   return (
     <Card onPress={onPress}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ flex: 1, fontSize: 16, fontWeight: '800', color: colors.black }}>{o.order_no}</Text>
+        <Text style={{ flex: 1, fontSize: 16, fontWeight: '800', color: colors.heading }}>{o.order_no}</Text>
         <StatusBadge status={o.status} />
       </View>
       <Text style={s.itemMeta}>

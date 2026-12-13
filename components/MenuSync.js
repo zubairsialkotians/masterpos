@@ -102,7 +102,7 @@ export function MenuStrip({ onSetup }) {
 
 const st2 = StyleSheet.create({
   icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 16, fontWeight: '800', color: colors.black },
+  title: { fontSize: 16, fontWeight: '800', color: colors.heading },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primarySoft, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, marginBottom: 10 },
   stripText: { flex: 1, color: colors.primaryDark, fontWeight: '700', fontSize: 13 },
 });

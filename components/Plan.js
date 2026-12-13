@@ -101,11 +101,11 @@ export function PlanList({ plan }) {
 
 const st = StyleSheet.create({
   card: {
-    backgroundColor: '#fff', borderRadius: 18, padding: 14, marginBottom: 12, borderWidth: 1.5, borderColor: 'transparent',
+    backgroundColor: colors.surface, borderRadius: 18, padding: 14, marginBottom: 12, borderWidth: 1.5, borderColor: 'transparent',
     shadowColor: colors.shadow, shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2,
   },
   badge: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
-  name: { fontSize: 16, fontWeight: '900', color: colors.black },
+  name: { fontSize: 16, fontWeight: '900', color: colors.heading },
   sub: { fontSize: 12, color: colors.muted, fontWeight: '600' },
   upgrade: { color: colors.primary, fontWeight: '800', fontSize: 13 },
   meterLabel: { fontSize: 13, fontWeight: '700', color: colors.text },
@@ -113,9 +113,9 @@ const st = StyleSheet.create({
   track: { height: 8, borderRadius: 4, backgroundColor: colors.primarySoft, marginTop: 5, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
   full: { color: colors.danger, fontSize: 12, fontWeight: '700', marginTop: 4 },
-  option: { backgroundColor: '#fff', borderRadius: 18, padding: 14, borderWidth: 1.5, borderColor: colors.border },
-  optionOn: { borderColor: colors.primary, backgroundColor: '#f7fbf8' },
-  price: { fontSize: 18, fontWeight: '900', color: colors.black },
+  option: { backgroundColor: colors.surface, borderRadius: 18, padding: 14, borderWidth: 1.5, borderColor: colors.border },
+  optionOn: { borderColor: colors.primary, backgroundColor: colors.inputBg },
+  price: { fontSize: 18, fontWeight: '900', color: colors.heading },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
   feature: { color: colors.text, fontWeight: '600' },
   cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 42, borderRadius: 14, backgroundColor: colors.brand, marginTop: 12 },
