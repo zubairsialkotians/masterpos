@@ -20,15 +20,19 @@ export function Screen({
   // onBack: the screen is shown in a side panel; its button closes the panel instead of going back
   const navigation = useNavigation();
   const canBack = !!onBack || (back && navigation.canGoBack());
+  // A <Fab> (Add item, Add expense…) stays fixed at the bottom: it is taken out of the scrolling content
+  const all = React.Children.toArray(children);
+  const fabs = all.filter((c) => c?.type === Fab);
+  const content = fabs.length ? all.filter((c) => c?.type !== Fab) : children;
   const body = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded && s.body, { paddingBottom: 32 }]}
+      contentContainerStyle={[padded && s.body, { paddingBottom: fabs.length ? 96 : 32 }]}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} /> : undefined}
     >
-      {children}
+      {content}
     </ScrollView>
-  ) : <View style={[{ flex: 1 }, padded && s.body]}>{children}</View>;
+  ) : <View style={[{ flex: 1 }, padded && s.body]}>{content}</View>;
 
   return (
     <SafeAreaView style={s.screen} edges={['top', 'left', 'right']}>
@@ -49,6 +53,7 @@ export function Screen({
         {body}
         {footer}
       </KeyboardAvoidingView>
+      {fabs}
     </SafeAreaView>
   );
 }

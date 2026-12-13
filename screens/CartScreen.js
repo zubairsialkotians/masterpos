@@ -59,6 +59,8 @@ export default function CartScreen({ navigation }) {
       subtitle={`${cart.count} item${cart.count === 1 ? '' : 's'}${checking ? ' · checking prices…' : ''}`}
       footer={(
         <Footer>
+          {/* Staff: always in reach, not after the last item */}
+          {isSeller && <CustomItemButton title="Add a custom item" style={{ alignSelf: 'flex-start', marginBottom: 8 }} />}
           <Button testID="checkout" title={`${isSeller ? 'Customer & charges' : 'Checkout'} · ${money(isSeller ? staffCharges.total : charges.total)}`} icon="arrow-forward"
             disabled={belowMin || overStock.length > 0 || (!isSeller && !shop?.is_open)} onPress={() => navigation.navigate(isSeller ? 'PosOrder' : 'Checkout')} />
           {!isSeller && !shop?.is_open && <Text style={{ color: colors.danger, textAlign: 'center', marginTop: 6 }}>The shop is closed right now.</Text>}
@@ -91,7 +93,6 @@ export default function CartScreen({ navigation }) {
         );
       })}
 
-      {isSeller && <CustomItemButton title="Add a custom item" style={{ alignSelf: 'flex-start', marginBottom: 12 }} />}
       {isSeller ? (
         <Card>
           <CartTotals />
