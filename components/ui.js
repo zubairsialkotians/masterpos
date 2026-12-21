@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView,
-  Modal, FlatList, RefreshControl, KeyboardAvoidingView,
+  Modal, FlatList, RefreshControl, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -144,10 +144,47 @@ export function Chip({ label, active, onPress, icon }) {
 
 export function ChipRow({ children, style }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[{ flexGrow: 0, marginBottom: 10 }, style]}
-      contentContainerStyle={{ gap: 8, paddingRight: 8 }} keyboardShouldPersistTaps="handled">
+    <HScroll style={[{ flexGrow: 0, marginBottom: 10 }, style]} contentContainerStyle={{ gap: 8, paddingRight: 8 }} arrowSize={30}>
       {children}
-    </ScrollView>
+    </HScroll>
+  );
+}
+
+/*
+  A row that scrolls sideways (categories, chips). On desktop / web there is no swipe, so ‹ › buttons
+  appear at the ends while there is more to see that way. Phones swipe as before (no buttons).
+*/
+const ARROWS = Platform.OS === 'web';
+export function HScroll({ children, style, contentContainerStyle, arrowSize = 34 }) {
+  const ref = useRef(null);
+  const [m, setM] = useState({ x: 0, w: 0, cw: 0 });
+  const canLeft = ARROWS && m.x > 4;
+  const canRight = ARROWS && m.cw - m.w - m.x > 4;
+  const go = (dir) => ref.current?.scrollTo({ x: Math.max(0, m.x + dir * Math.max(120, m.w * 0.7)), animated: true });
+  const arrow = (dir) => (
+    <TouchableOpacity onPress={() => go(dir)} activeOpacity={0.8} testID={dir < 0 ? 'scroll-left' : 'scroll-right'}
+      style={[s.hArrow, { width: arrowSize, height: arrowSize, borderRadius: arrowSize / 2, marginTop: -arrowSize / 2 }, dir < 0 ? { left: 2 } : { right: 2 }]}>
+      <Ionicons name={dir < 0 ? 'chevron-back' : 'chevron-forward'} size={arrowSize * 0.55} color={colors.text} />
+    </TouchableOpacity>
+  );
+  return (
+    <View style={[{ position: 'relative' }, style]}>
+      <ScrollView
+        ref={ref}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={contentContainerStyle}
+        scrollEventThrottle={32}
+        onScroll={ARROWS ? (e) => { const x = e.nativeEvent.contentOffset.x; setM((v) => (Math.abs(v.x - x) > 1 ? { ...v, x } : v)); } : undefined}
+        onLayout={ARROWS ? (e) => { const w = e.nativeEvent.layout.width; setM((v) => (v.w !== w ? { ...v, w } : v)); } : undefined}
+        onContentSizeChange={ARROWS ? (cw) => setM((v) => (v.cw !== cw ? { ...v, cw } : v)) : undefined}
+      >
+        {children}
+      </ScrollView>
+      {canLeft && arrow(-1)}
+      {canRight && arrow(1)}
+    </View>
   );
 }
 
@@ -523,6 +560,11 @@ export const s = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1,
   },
   searchInput: { flex: 1, fontSize: 15, color: colors.text, outlineStyle: 'none' },
+  hArrow: {
+    position: 'absolute', top: '50%', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface,
+    borderWidth: 1, borderColor: colors.border, cursor: 'pointer',
+    shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4,
+  },
   fab: {
     position: 'absolute', right: 18, height: 54, minWidth: 54, borderRadius: 27, backgroundColor: colors.brand,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, gap: 6,

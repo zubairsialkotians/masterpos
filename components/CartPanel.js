@@ -9,6 +9,7 @@ import { HoldButton } from './HeldOrders';
 import { ProductImage, QtyStepper, DiscountNote } from './shop';
 import { useCart, lineKey, lineName, lineDiscount, isPriceChanged } from './CartContext';
 import { PriceTag } from './PriceEdit';
+import { QuickPlaceButton } from './PosCheckout';
 import { confirmAction } from '../services/confirm';
 import { money } from '../services/format';
 import { round2 } from '../services/qty';
@@ -125,7 +126,11 @@ export function CartPanel({ width, onCheckout, onCheckoutHere, title = 'Current 
         )}
         {!!note && <Text style={[s.itemMeta, { marginBottom: 8, fontSize: 11 }]}>{note}</Text>}
         {onCheckoutHere && (
-          <Button testID="panel-checkout-here" title="Checkout here" icon="card-outline" onPress={onCheckoutHere} disabled={!cart.count} style={{ marginBottom: 6 }} />
+          <View style={{ flexDirection: 'row', gap: 6, marginBottom: 6 }}>
+            <Button testID="panel-checkout-here" title="Checkout here" icon="card-outline" onPress={onCheckoutHere} disabled={!cart.count} variant="outline" small style={{ flex: 1, height: 46, paddingHorizontal: 6 }} />
+            {/* Fast order: no checkout screen (takeaway, shop's default charges) */}
+            <QuickPlaceButton small style={{ flex: 1, height: 46, paddingHorizontal: 6 }} />
+          </View>
         )}
         <Button testID="panel-checkout" title={checkoutTitle} icon={checkoutIcon} onPress={onCheckout} disabled={!cart.count}
           variant={onCheckoutHere ? 'outline' : 'primary'} small={!!onCheckoutHere} />

@@ -369,22 +369,25 @@ function AdjustField({ title, k, f, set, a, hint }) {
   Tablet: the checkout in the order panel, in place of the cart items, so the order is finished on the shop screen.
   Placing it prints the bill (Shop settings → Bill printing) and empties the panel for the next order.
 */
-export function PanelCheckout({ width, onBack, bottomInset = true }) {
+/*
+  Places the cart's order from the shop screen's side panel (checkout panel or the fast "Place order" button):
+  clears the cart, prints the bill (or offers it when the shop prints only with the button) and says so.
+*/
+function usePlaceFromPanel(form, after) {
   const cart = useCart();
   const { shop } = useAuth();
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
   const { print } = usePrintBill();
-  const form = usePosForm({ lines: cart.lines.map((l) => ({ ...l, name: lineName(l) })) });
   const [saving, setSaving] = useState(false);
-  const cashRef = useRef(null);
-
+  const busy = useRef(false);
   const submit = async () => {
+    if (busy.current) return; // a double tap places one order
+    busy.current = true;
     setSaving(true);
     try {
       const r = await placeStaffOrder(form);
       cart.clear();
-      onBack();
+      after?.();
       const later = r.offline ? 'It is sent to the server when the internet is back.' : '';
       if (shop?.bill_print !== 'manual') {
         Toast.show({ type: r.offline ? 'info' : 'success', text1: r.message, text2: later || undefined, visibilityTime: r.offline ? 6000 : 4000 });
@@ -397,9 +400,38 @@ export function PanelCheckout({ width, onBack, bottomInset = true }) {
     } catch (e) {
       orderErrorToast(e, navigation, false);
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   };
+  return { saving, submit };
+}
+
+/*
+  Fast order (next to "Checkout here"): places the order straight away with what the checkout would start with —
+  takeaway unless the customer details say delivery, the shop's tax / service charge, no discount, no cash typed.
+*/
+export function QuickPlaceButton({ style, small }) {
+  const cart = useCart();
+  const form = usePosForm({ lines: cart.lines.map((l) => ({ ...l, name: lineName(l) })) });
+  const { saving, submit } = usePlaceFromPanel(form);
+  const place = () => {
+    if (form.needsContact) { Toast.show({ type: 'error', text1: 'Delivery needs the customer\'s phone and address', text2: 'Use Checkout here to add them.' }); return; }
+    if (form.moneyError) { Toast.show({ type: 'error', text1: form.moneyError }); return; }
+    if (cart.count) submit();
+  };
+  return (
+    <Button testID="panel-quick-place" title="Place order" icon="flash" onPress={place} loading={saving}
+      disabled={!cart.count} small={small} style={style} />
+  );
+}
+
+export function PanelCheckout({ width, onBack, bottomInset = true }) {
+  const cart = useCart();
+  const insets = useSafeAreaInsets();
+  const form = usePosForm({ lines: cart.lines.map((l) => ({ ...l, name: lineName(l) })) });
+  const cashRef = useRef(null);
+  const { saving, submit } = usePlaceFromPanel(form, onBack);
 
   // Keyboard: Ctrl+A A cash received, Ctrl+S S place the order (also when asked for on the shop screen just before)
   const place = () => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, useWindowDimensions, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SearchBar, Loading, ErrorBox, Empty } from './ui';
+import { SearchBar, Loading, ErrorBox, Empty, HScroll } from './ui';
 import { ProductCard, ProductImage } from './shop';
 import { usePaged, useLoad } from './useData';
 import { api } from '../services/api';
@@ -109,17 +109,11 @@ export function Catalogue({ width, header, onProductPress, onNamePress, onSizes,
         </View>
       )}
       {mains.length > 0 && (
-        <FlatList
-          horizontal
-          data={[{ id: 0, name: 'All' }, ...mains]}
-          keyExtractor={(c) => String(c.id)}
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 10, paddingBottom: 12 }}
-          renderItem={({ item: c }) => {
+        <HScroll contentContainerStyle={{ gap: 10, paddingBottom: 12 }} arrowSize={36}>
+          {[{ id: 0, name: 'All' }, ...mains].map((c) => {
             const active = activeMain === c.id;
             return (
-              <TouchableOpacity style={st.cat} onPress={() => setCategory(c.id)} testID={`cat-${c.id}`}>
+              <TouchableOpacity key={c.id} style={st.cat} onPress={() => setCategory(c.id)} testID={`cat-${c.id}`}>
                 <View style={[st.catImgWrap, catStyle.wrap, active && { borderColor: catStyle.active || colors.primary }]}>
                   {c.id === 0
                     ? <View style={[st.catImg, catStyle.img, { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }]}><Ionicons name="grid" size={24} color={colors.primary} /></View>
@@ -128,8 +122,8 @@ export function Catalogue({ width, header, onProductPress, onNamePress, onSizes,
                 <Text style={[st.catText, catStyle.text, active && { color: catStyle.active || colors.primary }, active && catStyle.activeText]} numberOfLines={1}>{c.name}</Text>
               </TouchableOpacity>
             );
-          }}
-        />
+          })}
+        </HScroll>
       )}
       <SubCategoryChips cats={cats.data || []} value={category} onChange={setCategory} />
       {!!q && <Text style={{ color: colors.muted, marginBottom: 8 }}>Results for “{q}”</Text>}

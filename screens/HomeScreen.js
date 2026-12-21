@@ -15,6 +15,7 @@ import { MenuStrip, runSync } from '../components/MenuSync';
 import BannerSlider from '../components/BannerSlider';
 import { CartPanel, SizePicker, isSplit, panelWidth } from '../components/CartPanel';
 import { HeldOrdersButton } from '../components/HeldOrders';
+import { CalculatorButton } from '../components/Calculator';
 import { PanelCheckout } from '../components/PosCheckout';
 import { OfflineStrip, OfflineModeSwitch } from '../components/OfflineOrders';
 import { useLoad } from '../components/useData';
@@ -99,6 +100,7 @@ export default function HomeScreen({ navigation }) {
           </View>
           <OfflineModeSwitch />
           <HeldOrdersButton />
+          <CalculatorButton />
           {Platform.OS === 'web' && <Text style={st.keys} numberOfLines={2}>{SHORTCUTS_HINT}</Text>}
         </View>
       )}
