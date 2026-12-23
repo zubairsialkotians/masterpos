@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useChordKeys, pendingKeys } from './keys';
-import { View, Text, ScrollView, TouchableOpacity, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -10,6 +11,7 @@ import { useAuth } from './AuthContext';
 import { useCart, lineName, linePayload, lineDiscount } from './CartContext';
 import { DiscountNote } from './shop';
 import { usePrintBill } from './PrintBill';
+import { useHoldCurrent } from './HeldOrders';
 import { api } from '../services/api';
 import { newOrderRef, localTime, queueOrder, sendQueued } from '../services/offlineOrders';
 import { money, qtyLabel, niceDate } from '../services/format';
@@ -426,6 +428,54 @@ export function QuickPlaceButton({ style, small }) {
   );
 }
 
+/*
+  "Preview & print invoice": give the customer a bill without placing the order. The order goes to Held orders
+  (resume it later to place it), the cart is emptied, and the bill opens to preview and print.
+  form: the checkout's form (customer, charges); without it, the cart with the shop's default charges.
+  replace: the checkout page is left (the cart is empty now).
+*/
+export function InvoiceLink({ form, ...rest }) {
+  return form ? <InvoiceLinkFor form={form} {...rest} /> : <InvoiceLinkCart {...rest} />;
+}
+function InvoiceLinkCart(props) {
+  const cart = useCart();
+  const form = usePosForm({ lines: cart.lines.map((l) => ({ ...l, name: lineName(l) })) });
+  return <InvoiceLinkFor form={form} {...props} />;
+}
+function InvoiceLinkFor({ form, style, replace, after }) {
+  const cart = useCart();
+  const navigation = useNavigation();
+  const hold = useHoldCurrent();
+  const [busy, setBusy] = useState(false);
+  if (!cart.lines.length || cart.returning) return null;
+  const go = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const f = form.f || {};
+      const order = {
+        ...form.localOrder(),
+        order_no: `INV-${Date.now().toString(36).slice(-6).toUpperCase()}`, offline: false, invoice: true, status: 'pending',
+        cash_received: 0, change: 0, on_credit: false, credit_due: 0, ledger: null,
+      };
+      const draft = { name: f.name || '', phone: f.phone || '', address: f.address || '', note: f.note || '', fulfilment: f.fulfilment || '' };
+      if (!(await hold(true, draft))) return;
+      Toast.show({ type: 'success', text1: 'Order held', text2: 'Place it later from "Held orders".', visibilityTime: 3000 });
+      after?.();
+      if (replace) navigation.replace('Bill', { order, held: true });
+      else navigation.navigate('Bill', { order, held: true });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <TouchableOpacity onPress={go} disabled={busy} hitSlop={6} style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6 }, style]} testID="invoice-preview">
+      <Ionicons name="document-text-outline" size={16} color={colors.primary} />
+      <Text style={{ color: colors.primary, fontWeight: '800', textDecorationLine: 'underline', fontSize: 13 }}>Preview & print invoice</Text>
+    </TouchableOpacity>
+  );
+}
+
 export function PanelCheckout({ width, onBack, bottomInset = true }) {
   const cart = useCart();
   const insets = useSafeAreaInsets();
@@ -478,6 +528,7 @@ export function PanelCheckout({ width, onBack, bottomInset = true }) {
         {form.needsContact && <Text style={[s.itemMeta, { marginBottom: 8, color: colors.danger }]}>Delivery needs the customer's phone and address.</Text>}
         <Button testID="panel-place" title={`Place order · ${money(form.total)}`} icon="checkmark-circle-outline"
           onPress={submit} loading={saving} disabled={!cart.count || !!form.moneyError || form.needsContact} />
+        <InvoiceLink form={form} after={onBack} style={{ marginTop: 4 }} />
       </View>
     </KeyboardAvoidingView>
   );

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Segmented, DateRangeBar, BranchFilter, SellerFilter, Stat, StatGrid, Card, KV, SectionTitle, Loading, ErrorBox, Empty, ListItem, s } from '../components/ui';
 import { useLoad } from '../components/useData';
 import { api } from '../services/api';

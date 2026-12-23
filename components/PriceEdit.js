@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { View, Modal, TouchableOpacity, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Button, Field, s } from './ui';
 import { useCart, lineName, isPriceChanged } from './CartContext';

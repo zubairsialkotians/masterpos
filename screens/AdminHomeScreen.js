@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, HeaderButton, Stat, StatGrid, SectionTitle, DateRangeBar, BranchFilter, Loading, ErrorBox } from '../components/ui';
 import { useAuth } from '../components/AuthContext';
@@ -19,7 +20,9 @@ const TILES = [
   { key: 'Customers', icon: 'people-outline', label: 'Customers' },
   { key: 'Returns', icon: 'return-down-back-outline', label: 'Returns' },
   { key: 'Reviews', icon: 'star-outline', label: 'Reviews' },
+  { key: 'Barcodes', icon: 'barcode-outline', label: 'Barcode labels' },
   { key: 'Ledger', icon: 'book-outline', label: 'Ledger (khata)', owner: true },
+  { key: 'Translations', icon: 'language-outline', label: 'Translations (Urdu)', owner: true },
   { key: 'Expenses', icon: 'trending-down-outline', label: 'Expenses' },
   { key: 'Reports', icon: 'bar-chart-outline', label: 'Reports' },
   { key: 'TeamHome', icon: 'restaurant-outline', label: 'Kitchen board' },

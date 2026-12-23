@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { Screen, SearchBar, ChipRow, Chip, Loading, ErrorBox, Empty, LoadMore, Fab, Badge, Button, Segmented, s } from '../components/ui';

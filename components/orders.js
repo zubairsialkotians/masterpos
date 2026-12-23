@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, KV, Badge, s } from './ui';
 import { ProductImage, DiscountNote } from './shop';

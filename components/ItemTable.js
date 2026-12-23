@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, TextInput, FlatList, TouchableOpacity, Platform, StyleSheet } from 'react-native';
+import { View, FlatList, TouchableOpacity, Platform, StyleSheet } from 'react-native';
+import { Text, TextInput } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { Loading, ErrorBox, Empty, Chip } from './ui';
+import { ScanButton } from './CameraScan';
 import { QtyStepper } from './shop';
 import { useCart } from './CartContext';
 import { useIsFocused } from '@react-navigation/native';
@@ -23,7 +25,7 @@ import { colors } from '../theme';
   Works on useCart(): the cart, or a return's own list (Return mode, no stock limits).
   onSizes(p): items with several sizes open the size picker.
 */
-export function ItemTable({ width, onSizes, onNamePress, bottomPadding = 30, header }) {
+export function ItemTable({ width, onSizes, onNamePress, onScan, bottomPadding = 30, header }) {
   const cart = useCart();
   const [category, setCategory] = useState(0);
   const [search, setSearch] = useState('');
@@ -131,6 +133,7 @@ export function ItemTable({ width, onSizes, onNamePress, bottomPadding = 30, hea
             <Ionicons name="close-circle" size={18} color={colors.faint} />
           </TouchableOpacity>
         )}
+        {!!onScan && <ScanButton inline keepOpen onCode={onScan} testID="table-camera" />}
       </View>
       {mains.length > 0 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>

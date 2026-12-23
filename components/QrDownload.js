@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, Platform, StyleSheet } from 'react-native';
+import { View, Platform, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import Toast from 'react-native-toast-message';
 import { Button, s } from './ui';
 import { qrMatrix, qrSvg } from '../services/qr';

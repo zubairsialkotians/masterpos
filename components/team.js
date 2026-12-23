@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, FlatList, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { View, Modal, TouchableOpacity, FlatList, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';

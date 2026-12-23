@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Card, Chip, ChipRow, DateRangeBar, BranchFilter, Loading, ErrorBox, Empty, LoadMore } from '../components/ui';
 import { Stars, ReviewView, STAR_COLOR } from '../components/reviews';
 import { usePaged } from '../components/useData';

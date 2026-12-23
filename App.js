@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, Image, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
+import { View, Image, ActivityIndicator, Platform, useWindowDimensions } from 'react-native';
+import { Text } from './components/i18nText';
 import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -51,6 +52,10 @@ import SettingsScreen from './screens/SettingsScreen';
 import LedgerScreen from './screens/LedgerScreen';
 import LedgerAccountScreen from './screens/LedgerAccountScreen';
 import LedgerAccountFormScreen from './screens/LedgerAccountFormScreen';
+import TranslationsScreen from './screens/TranslationsScreen';
+import BarcodesScreen from './screens/BarcodesScreen';
+import { api } from './services/api';
+import { lang, customWords, setCustomWords } from './services/i18n';
 import NewsScreen from './screens/NewsScreen';
 import NewsDetailScreen from './screens/NewsDetailScreen';
 import ContactScreen from './screens/ContactScreen';
@@ -119,6 +124,7 @@ const ROUTES = {
   // Taking orders from the shop's catalogue
   catalogue: { Home: HomeScreen, Product: ProductScreen, Cart: CartScreen },
   staff: {
+    Barcodes: BarcodesScreen,
     AdminHome: AdminHomeScreen, AdminOrders: AdminOrdersScreen, AdminOrderDetail: AdminOrderDetailScreen,
     ReturnForm: ReturnFormScreen, Returns: ReturnsScreen, Reviews: ReviewsScreen, Items: ItemsScreen, ItemForm: ItemFormScreen,
     Categories: CategoriesScreen, Stock: StockScreen, StockMoves: StockMovesScreen, Customers: CustomersScreen,
@@ -129,7 +135,7 @@ const ROUTES = {
   seller: { AdminOrders: AdminOrdersScreen, AdminOrderDetail: AdminOrderDetailScreen, PosOrder: PosOrderScreen, PosReturn: PosReturnScreen, Plan: PlanScreen },
   // Kitchen / rider panel (the shop admin can open the kitchen board too)
   team: { TeamHome: TeamHomeScreen, TeamOrderDetail: TeamOrderDetailScreen },
-  owner: { Team: TeamScreen, TeamForm: TeamFormScreen, Branches: BranchesScreen, BranchForm: BranchFormScreen, Settings: SettingsScreen, Ledger: LedgerScreen, LedgerAccount: LedgerAccountScreen, LedgerAccountForm: LedgerAccountFormScreen, AdminNews: AdminNewsScreen, NewsForm: NewsFormScreen, AdminBanners: AdminBannersScreen, BannerForm: BannerFormScreen },
+  owner: { Team: TeamScreen, TeamForm: TeamFormScreen, Branches: BranchesScreen, BranchForm: BranchFormScreen, Settings: SettingsScreen, Ledger: LedgerScreen, LedgerAccount: LedgerAccountScreen, LedgerAccountForm: LedgerAccountFormScreen, Translations: TranslationsScreen, AdminNews: AdminNewsScreen, NewsForm: NewsFormScreen, AdminBanners: AdminBannersScreen, BannerForm: BannerFormScreen },
 };
 
 // Shown while the shop info loads on first launch (after the native splash)
@@ -161,6 +167,19 @@ function Routes() {
     if (navigationRef.isReady()) navigationRef.reset({ index: 0, routes: [{ name: homeRoute }] });
   }, [homeRoute]);
 
+  // Urdu: the shop's own changes to the words (owner, Translations). Kept on the device; refreshed here.
+  // When they differ from the saved copy the screens are drawn again with them.
+  const [trv, setTrv] = useState(0);
+  useEffect(() => {
+    if (lang !== 'ur' || !shop?.id) return;
+    api.translations().then((r) => {
+      const words = r.words && typeof r.words === 'object' ? r.words : {};
+      if (JSON.stringify(words) === JSON.stringify(customWords())) return;
+      setCustomWords(words);
+      setTrv((v) => v + 1);
+    }).catch(() => {});
+  }, [shop?.id]);
+
   if (!ready || (session && !shop)) return <Splash shop={shop} error={ready ? shopError : null} onRetry={reloadShop} />;
 
   const screens = !session ? ROUTES.guest : {
@@ -174,7 +193,7 @@ function Routes() {
 
   // Owner / branch admin land on the admin home, kitchen/riders on their panel, cashiers on their orders; logged out on the login
   return (
-    <Stack.Navigator key={session ? `s${shop?.id}` : 'out'} initialRouteName={homeRoute} screenOptions={{ headerShown: false }}>
+    <Stack.Navigator key={`${session ? `s${shop?.id}` : 'out'}-${trv}`} initialRouteName={homeRoute} screenOptions={{ headerShown: false }}>
       {Object.entries(screens).map(([name, component]) => <Stack.Screen key={name} name={name} component={component} />)}
     </Stack.Navigator>
   );

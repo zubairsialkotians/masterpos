@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, Text, ScrollView, TouchableOpacity, Switch, Modal, KeyboardAvoidingView, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Switch, Modal, KeyboardAvoidingView, useWindowDimensions, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
@@ -54,7 +55,7 @@ function ReturnTaking({ navigation }) {
   const [view, setViewState] = useState('grid');
   useEffect(() => { AsyncStorage.getItem('order_view').then((v) => { if (v === 'table') setViewState('table'); }).catch(() => {}); }, []);
   const setView = (v) => { setViewState(v); AsyncStorage.setItem('order_view', v).catch(() => {}); };
-  useScanToCart({ onSizes: setSizesOf, enabled: view !== 'table' && (!review || split) });
+  const addCode = useScanToCart({ onSizes: setSizesOf, enabled: view !== 'table' && (!review || split) });
   const toggle = (
     <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 10 }}>
       <View style={{ width: 240 }}>
@@ -79,7 +80,7 @@ function ReturnTaking({ navigation }) {
         {view === 'table' ? (
           <ItemTable width={width - sideW} onSizes={setSizesOf} header={toggle} bottomPadding={(split ? 30 : 100) + insets.bottom} />
         ) : (
-          <Catalogue width={width - sideW} onSizes={setSizesOf} header={() => toggle} bottomPadding={(split ? 30 : 100) + insets.bottom}
+          <Catalogue width={width - sideW} onSizes={setSizesOf} onScan={addCode} header={() => toggle} bottomPadding={(split ? 30 : 100) + insets.bottom}
             onProductPress={(p) => (p.sizes?.length ? setSizesOf(p) : lines.add(p, p.qty_options?.length ? p.qty_options[0] : (p.min_qty || 1), ''))} />
         )}
         {split && <ReturnPanel width={sideW} onDone={done} />}

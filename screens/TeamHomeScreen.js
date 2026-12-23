@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Linking } from 'react-native';
+import { View, Linking } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, HeaderButton, ChipRow, Chip, Card, Loading, ErrorBox, Empty, LoadMore, s } from '../components/ui';
 import { StatusBadge } from '../components/orders';
 import { useTeamActions } from '../components/team';

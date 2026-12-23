@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, Image, TouchableOpacity, useWindowDimensions, Platform, StyleSheet } from 'react-native';
+import { View, Image, TouchableOpacity, useWindowDimensions, Platform, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -61,7 +62,8 @@ export default function HomeScreen({ navigation }) {
   const openProduct = (item) => navigation.navigate('Product', { id: item.id, product: item });
   const onProductPress = (item) => (isSeller ? addProductToOrder(cart, item, setSizesOf) : navigation.navigate('Product', { id: item.id, product: item }));
   // (Table view reads the scanner itself: the code goes into its search box)
-  useScanToCart({ onSizes: openSizes, enabled: !!isSeller && focused && !table });
+  // The camera button in the search box adds the same way
+  const addCode = useScanToCart({ onSizes: openSizes, enabled: !!isSeller && focused && !table });
 
   // Keyboard (desktop): F2 checkout here (or the checkout screen), F4 switch view, Esc back from the checkout
   useEffect(() => {
@@ -164,6 +166,7 @@ export default function HomeScreen({ navigation }) {
             bottomPadding={(cart.count || split ? 90 : 30) + insets.bottom}
             onSizes={openSizes}
             onNamePress={isSeller ? openProduct : undefined}
+            onScan={isSeller ? addCode : undefined}
           />
         ) : (
           <Catalogue
@@ -174,6 +177,7 @@ export default function HomeScreen({ navigation }) {
             onProductPress={onProductPress}
             onNamePress={isSeller ? openProduct : undefined}
             onRefresh={() => { banners.reload(); reloadShop(); }}
+            onScan={isSeller ? addCode : undefined}
           />
         )}
       {split && (checkingOut

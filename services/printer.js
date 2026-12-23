@@ -234,7 +234,7 @@ export function receiptText(o, shop, w = 48) {
     L.push({ t: center('*** RETURN ***', w), bold: true });
     m.meta.forEach(([k, v]) => L.push({ t: pad(k, v, w), bold: k === 'Return' }));
   } else {
-    L.push({ t: pad('Bill', o.order_no, w), bold: true });
+    L.push({ t: pad(o.invoice ? 'Invoice' : 'Bill', o.order_no, w), bold: true });
     L.push({ t: pad('Date', niceDate(o.created_at), w) });
     L.push({ t: pad(o.fulfilment === 'pickup' ? 'Takeaway' : 'Delivery', o.name, w) });
     if (o.phone) L.push({ t: pad('Phone', o.phone, w) });

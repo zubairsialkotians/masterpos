@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, Modal, TouchableOpacity, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { View, Image, Modal, TouchableOpacity, StyleSheet, KeyboardAvoidingView } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, Button, Field, s } from './ui';
 import { money, niceDate, cashLabel, paymentLabel } from '../services/format';

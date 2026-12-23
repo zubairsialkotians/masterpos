@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Fab, ListItem, Badge, Loading, Empty, ErrorBox, Card, SectionTitle } from '../components/ui';
 import { useLoad } from '../components/useData';
 import { useAuth } from '../components/AuthContext';

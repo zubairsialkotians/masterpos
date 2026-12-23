@@ -1,5 +1,6 @@
 import React, { forwardRef } from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { paper as colors } from '../theme'; // bills are always black on white
 import { qrMatrix } from '../services/qr';
 import { DEVELOPER_LINE } from '../services/documents';

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useCart } from './CartContext';
@@ -109,6 +109,7 @@ export function addProductToOrder(lines, p, onSizes) {
 /*
   Scanning adds the item to the order being taken (useCart: the cart, or a return's own list).
   Each scan adds one more (pieces) or one more step (kg / litre). Items with several sizes open the size picker (onSizes).
+  Returns addCode(code): the same for a code read another way (the camera scan button in the search box).
 */
 export function useScanToCart({ onSizes, enabled = true } = {}) {
   const cart = useCart();
@@ -116,17 +117,25 @@ export function useScanToCart({ onSizes, enabled = true } = {}) {
   cartRef.current = cart;
   const busy = useRef(false);
 
-  useBarcodeScanner(async (code) => {
-    if (busy.current) return;
+  // → { ok, text } for the camera screen (it covers the toasts); close: true when a size has to be chosen
+  const addCode = async (code) => {
+    if (busy.current) return null;
     busy.current = true;
     try {
       const p = await findByCode(code);
-      if (!p) { Toast.show({ type: 'error', text1: 'No item with this code', text2: code, visibilityTime: 3000 }); return; }
-      addProductToOrder(cartRef.current, p, onSizes);
+      if (!p) { Toast.show({ type: 'error', text1: 'No item with this code', text2: code, visibilityTime: 3000 }); return { ok: false, text: `No item with this code: ${code}` }; }
+      if (p.sizes?.length > 1) { addProductToOrder(cartRef.current, p, onSizes); return { close: true }; }
+      const ok = addProductToOrder(cartRef.current, p, onSizes);
+      return ok ? { ok: true, text: `${p.name} added` } : { ok: false, text: !p.in_stock ? `${p.name} is out of stock` : p.name };
     } catch (e) {
       Toast.show({ type: 'error', text1: 'Could not look up the code', text2: e.message });
+      return { ok: false, text: 'Could not look up the code' };
     } finally {
       busy.current = false;
     }
-  }, enabled);
+  };
+  const addRef = useRef(addCode);
+  addRef.current = addCode;
+  useBarcodeScanner((code) => addRef.current(code), enabled);
+  return useCallback((code) => addRef.current(code), []);
 }

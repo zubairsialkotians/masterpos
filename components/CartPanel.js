@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, s } from './ui';
@@ -9,7 +10,7 @@ import { HoldButton } from './HeldOrders';
 import { ProductImage, QtyStepper, DiscountNote } from './shop';
 import { useCart, lineKey, lineName, lineDiscount, isPriceChanged } from './CartContext';
 import { PriceTag } from './PriceEdit';
-import { QuickPlaceButton } from './PosCheckout';
+import { QuickPlaceButton, InvoiceLink } from './PosCheckout';
 import { confirmAction } from '../services/confirm';
 import { money } from '../services/format';
 import { round2 } from '../services/qty';
@@ -134,6 +135,7 @@ export function CartPanel({ width, onCheckout, onCheckoutHere, title = 'Current 
         )}
         <Button testID="panel-checkout" title={checkoutTitle} icon={checkoutIcon} onPress={onCheckout} disabled={!cart.count}
           variant={onCheckoutHere ? 'outline' : 'primary'} small={!!onCheckoutHere} />
+        {clearable && <InvoiceLink style={{ marginTop: 2 }} />}
       </View>
     </View>
   );

@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, ScrollView,
-  Modal, FlatList, RefreshControl, KeyboardAvoidingView, Platform,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, ScrollView, Modal, FlatList, RefreshControl, KeyboardAvoidingView, Platform } from 'react-native';
+import { Text, TextInput } from './i18nText';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { colors, statusColors, themeMode } from '../theme';
 import { RANGE_PRESETS, RANGE_LABELS, rangeFor, rangeLabel, isYmd } from '../services/format';
 import { useAuth } from './AuthContext';
+import { isRTL } from '../services/i18n';
 import { api } from '../services/api';
+import { ScanButton } from './CameraScan';
 
 /* ---------------- Screen ---------------- */
 
@@ -115,10 +115,12 @@ export function Button({ title, onPress, variant = 'primary', loading, disabled,
 }
 
 // ref reaches the text box (e.g. to move to the next field)
-export const Field = React.forwardRef(function Field({ label, error, hint, style, inputStyle, multiline, ...props }, ref) {
+// right: a button beside the box (e.g. scan with camera)
+export const Field = React.forwardRef(function Field({ label, error, hint, style, inputStyle, multiline, right, ...props }, ref) {
   return (
     <View style={[{ marginBottom: 14 }, style]}>
       {!!label && <Text style={s.label}>{label}</Text>}
+      <View style={right ? { flexDirection: 'row', alignItems: 'center', gap: 8 } : null}>
       <TextInput
         ref={ref}
         placeholderTextColor={colors.faint}
@@ -126,7 +128,10 @@ export const Field = React.forwardRef(function Field({ label, error, hint, style
         style={[s.input, multiline && { height: 90, textAlignVertical: 'top', paddingTop: 12 }, error && { borderColor: colors.danger }, inputStyle]}
         multiline={multiline}
         {...props}
+        {...(right ? { style: [s.input, { flex: 1 }, error && { borderColor: colors.danger }, inputStyle] } : null)}
       />
+      {right}
+      </View>
       {!!error && <Text style={s.error}>{error}</Text>}
       {!!hint && !error && <Text style={s.hint}>{hint}</Text>}
     </View>
@@ -168,7 +173,8 @@ export function HScroll({ children, style, contentContainerStyle, arrowSize = 34
     </TouchableOpacity>
   );
   return (
-    <View style={[{ position: 'relative' }, style]}>
+    // Urdu (right-to-left) on web / desktop: the row itself stays left-to-right so the ‹ › buttons work
+    <View style={[{ position: 'relative' }, style]} dir={ARROWS && isRTL ? 'ltr' : undefined}>
       <ScrollView
         ref={ref}
         horizontal
@@ -286,7 +292,8 @@ export function ListItem({ title, subtitle, meta, right, rightSub, rightTone, on
   );
 }
 
-export function SearchBar({ value, onChangeText, placeholder = 'Search', ...input }) {
+// onScan(code): a camera button in the box reads a barcode (shown where a camera can be used)
+export function SearchBar({ value, onChangeText, placeholder = 'Search', onScan, ...input }) {
   return (
     <View style={s.search}>
       <Ionicons name="search" size={18} color={colors.faint} />
@@ -306,6 +313,7 @@ export function SearchBar({ value, onChangeText, placeholder = 'Search', ...inpu
           <Ionicons name="close-circle" size={18} color={colors.faint} />
         </TouchableOpacity>
       )}
+      {!!onScan && <ScanButton inline keepOpen onCode={onScan} testID="search-camera" />}
     </View>
   );
 }

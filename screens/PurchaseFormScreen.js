@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Switch } from 'react-native';
+import { View, Switch } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Card, KV, Field, Button, Footer, SectionTitle, SelectField, BranchField, Chip, ChipRow, s } from '../components/ui';
 import { useLoad } from '../components/useData';

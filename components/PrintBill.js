@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Platform } from 'react-native';
+import { View, Platform } from 'react-native';
+import { Text } from './i18nText';
 import Toast from 'react-native-toast-message';
 import { Card, Button, Segmented, s } from './ui';
 import { useAuth } from './AuthContext';

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Field, Button } from '../components/ui';
 import { useAuth } from '../components/AuthContext';

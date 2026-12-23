@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Modal, AppState, Platform, StyleSheet } from 'react-native';
+import { View, Modal, AppState, Platform, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from './ui';
 import { useAuth } from './AuthContext';

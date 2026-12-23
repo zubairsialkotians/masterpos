@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Fab, ListItem, Loading, Empty, ErrorBox, LoadMore, Badge, Card, s } from '../components/ui';
 import { usePaged } from '../components/useData';
 import { api } from '../services/api';

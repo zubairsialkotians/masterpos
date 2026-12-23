@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, KV, Footer, Button, Empty, s } from '../components/ui';
 import { ProductImage, QtyStepper, DiscountNote } from '../components/shop';
@@ -8,6 +9,7 @@ import { PriceTag } from '../components/PriceEdit';
 import { CustomItemButton } from '../components/CustomItem';
 import { CartTotals, useCartCharges } from '../components/CartTotals';
 import { HoldButton } from '../components/HeldOrders';
+import { InvoiceLink } from '../components/PosCheckout';
 import { useAuth } from '../components/AuthContext';
 import { api } from '../services/api';
 import { money, perUnit } from '../services/format';
@@ -63,6 +65,7 @@ export default function CartScreen({ navigation }) {
           {isSeller && <CustomItemButton title="Add a custom item" style={{ alignSelf: 'flex-start', marginBottom: 8 }} />}
           <Button testID="checkout" title={`${isSeller ? 'Customer & charges' : 'Checkout'} · ${money(isSeller ? staffCharges.total : charges.total)}`} icon="arrow-forward"
             disabled={belowMin || overStock.length > 0 || (!isSeller && !shop?.is_open)} onPress={() => navigation.navigate(isSeller ? 'PosOrder' : 'Checkout')} />
+          {isSeller && <InvoiceLink replace style={{ marginTop: 4 }} />}
           {!isSeller && !shop?.is_open && <Text style={{ color: colors.danger, textAlign: 'center', marginTop: 6 }}>The shop is closed right now.</Text>}
         </Footer>
       )}

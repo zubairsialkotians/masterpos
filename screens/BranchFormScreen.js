@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Switch } from 'react-native';
+import { View, Switch } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Field, Button, Footer, SectionTitle, Segmented, Card } from '../components/ui';
 import { useAuth } from '../components/AuthContext';

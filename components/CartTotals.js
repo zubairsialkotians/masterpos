@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { useAuth } from './AuthContext';
 import { useCart, lineDiscount } from './CartContext';
 import { money } from '../services/format';

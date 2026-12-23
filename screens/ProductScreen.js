@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, useWindowDimensions, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Footer, Button, Chip, Loading, ErrorBox, HeaderButton } from '../components/ui';
 import { ProductImage, QtyStepper, offLabel } from '../components/shop';

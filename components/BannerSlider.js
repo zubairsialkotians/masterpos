@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, FlatList, Image, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, FlatList, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { colors } from '../theme';
 
 const RATIO = 2; // banners are 2:1 (e.g. 1200 × 600)

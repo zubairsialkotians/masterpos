@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, useWindowDimensions, StyleSheet } from 'react-native';
+import { View, useWindowDimensions, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, ChipRow, Chip, SearchBar, ListItem, Loading, ErrorBox, Empty, LoadMore, BranchFilter, SellerFilter, DateRangeBar, Fab, HeaderButton } from '../components/ui';
 import { StatusBadge } from '../components/orders';

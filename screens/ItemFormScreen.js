@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity, Switch, ScrollView, Platform } from 'react-native';
+import { View, Image, TouchableOpacity, Switch, ScrollView, Platform } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { Screen, Field, Button, Footer, SelectField, SectionTitle, Card, Chip, BranchField, Segmented, s } from '../components/ui';
@@ -12,6 +13,8 @@ import { catOptions } from '../components/CategoryFilter';
 import { pickAndUpload } from '../services/images';
 import { qtyLabel, money } from '../services/format';
 import { colors } from '../theme';
+import { newStoreCode } from '../services/barcode';
+import { ScanButton } from '../components/CameraScan';
 
 // Matches SA_UNITS on the server
 const UNITS = [
@@ -269,7 +272,14 @@ export default function ItemFormScreen({ navigation, route }) {
 
       <Field label="Description (optional)" value={f.description} onChangeText={set('description')} multiline />
       <Field label="SKU / barcode (optional)" value={f.sku} onChangeText={set('sku')} autoCapitalize="none"
+        right={<ScanButton testID="item-scan-barcode" onCode={(code) => { set('sku')(code); Toast.show({ type: 'success', text1: 'Barcode added', text2: code, visibilityTime: 1500 }); }} />}
         hint={Platform.OS === 'web' ? 'Scan the barcode / QR with the scanner to fill this in.' : undefined} />
+      {!String(f.sku || '').trim() && (
+        <TouchableOpacity onPress={() => set('sku')(newStoreCode())} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: -4, marginBottom: 12 }} testID="item-make-barcode">
+          <Ionicons name="barcode-outline" size={18} color={colors.primary} />
+          <Text style={{ color: colors.primary, fontWeight: '800' }}>Make a barcode for this item</Text>
+        </TouchableOpacity>
+      )}
     </Screen>
   );
 }

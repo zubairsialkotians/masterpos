@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, TextInput, ScrollView, ActivityIndicator, StyleSheet, Animated, Easing, KeyboardAvoidingView } from 'react-native';
+import { View, Modal, TouchableOpacity, ScrollView, ActivityIndicator, StyleSheet, Animated, Easing, KeyboardAvoidingView } from 'react-native';
+import { Text, TextInput } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';

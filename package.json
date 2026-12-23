@@ -10,14 +10,18 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-nastaliq-urdu": "^0.4.2",
     "@expo/metro-runtime": "~5.0.5",
     "@expo/vector-icons": "^14.1.0",
     "@react-native-async-storage/async-storage": "2.1.2",
     "@react-navigation/native": "^7.1.10",
     "@react-navigation/native-stack": "^7.3.14",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "expo": "~53.0.27",
     "expo-asset": "~11.1.7",
     "expo-build-properties": "^0.14.8",
+    "expo-camera": "~16.1.11",
     "expo-constants": "~17.1.8",
     "expo-device": "~7.1.4",
     "expo-file-system": "~18.1.11",

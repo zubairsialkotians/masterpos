@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Image, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Loading, ErrorBox } from '../components/ui';
 import { useLoad } from '../components/useData';
 import { useAuth } from '../components/AuthContext';

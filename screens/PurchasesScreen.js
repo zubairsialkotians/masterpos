@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, SearchBar, Card, KV, Loading, ErrorBox, Empty, LoadMore, Fab, DateRangeBar, BranchFilter, s } from '../components/ui';
 import { usePaged } from '../components/useData';

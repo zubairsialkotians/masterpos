@@ -142,6 +142,8 @@ export const api = {
   saveCategory: changesMenu((d) => post('/admin/categories/save', d)),
   adminItems: (p) => get('/admin/items', p),
   saveItem: changesMenu((d) => post('/admin/items/save', d)),
+  // Barcode labels: items with no barcode get their own (kept as the SKU) → { items: [{ id, sku }] }
+  itemBarcodes: changesMenu((ids) => post('/admin/items/barcodes', { ids })),
   // Stop / start selling: { ids: [..], status: 'inactive' | 'active' }
   setItemStatus: changesMenu((d) => post('/admin/items/status', d)),
   uploadImage: (image, title) => post('/admin/media/upload', { image, title }),
@@ -158,6 +160,9 @@ export const api = {
   deleteLedgerAccount: (id) => post('/admin/ledger/account/delete', { id }),
   saveLedgerEntry: (d) => post('/admin/ledger/entry/save', d),
   deleteLedgerEntry: (id) => post('/admin/ledger/entry/delete', { id }),
+  // Urdu: the shop's own changes to the app's Urdu words; the owner saves them (only changed words)
+  translations: () => get('/translations'),
+  saveTranslations: (words) => post('/admin/translations/save', { words }),
   // Checkout (delivery): past customers by name or phone → [{ name, phone, address, orders, last_order }]
   customerSearch: (q) => get('/pos/customers/search', { q }),
   ledgerBalance: (phone) => get('/pos/ledger/balance', { phone }),

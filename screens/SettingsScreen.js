@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, Switch } from 'react-native';
+import { View, Image, Switch } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
+import { Ionicons } from '@expo/vector-icons';
 import { LayoutSwitch } from '../components/LayoutSwitch';
 import { Screen, Field, Button, Footer, SectionTitle, Card, Loading, ErrorBox, Chip, ChipRow, Segmented, s } from '../components/ui';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { PAY_TYPES } from '../components/payments';
 import { useLoad } from '../components/useData';
 import { useAuth } from '../components/AuthContext';
@@ -104,6 +107,16 @@ export default function SettingsScreen({ navigation }) {
 
       <SectionTitle>Layout</SectionTitle>
       <LayoutSwitch />
+      <SectionTitle>Language · زبان</SectionTitle>
+      <LanguageSwitch />
+      <Card onPress={() => navigation.navigate('Translations')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Ionicons name="create-outline" size={20} color={colors.primary} />
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontWeight: '800', color: colors.text }}>Translations (Urdu)</Text>
+          <Text style={s.itemMeta}>Change the Urdu of any word in the app, for every phone and computer of this shop.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.faint} />
+      </Card>
 
       <SectionTitle>Logo</SectionTitle>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIsFocused } from '@react-navigation/native';
 import { useChordKeys, pendingKeys } from '../components/keys';
-import { View, Text, Modal, FlatList, TouchableOpacity, ActivityIndicator, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { View, Modal, FlatList, TouchableOpacity, ActivityIndicator, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import { Screen, Card, Button, Footer, SectionTitle, SearchBar, Chip, Empty, s } from '../components/ui';
-import { usePosForm, CheckoutFields, orderErrorToast, placeStaffOrder } from '../components/PosCheckout';
+import { usePosForm, CheckoutFields, orderErrorToast, placeStaffOrder, InvoiceLink } from '../components/PosCheckout';
 import { ProductImage, DiscountNote } from '../components/shop';
 import { useAuth } from '../components/AuthContext';
 import { useCart, useLineStore, LinesScope, lineName, customLine, catalogueIds, lineDiscount } from '../components/CartContext';
@@ -155,6 +156,7 @@ export default function PosOrderScreen({ navigation, route }) {
         <Footer>
           <Button testID="pos-submit" title={`${editing ? 'Save changes' : 'Place order'} · ${money(total)}`} icon={editing ? 'save-outline' : 'checkmark-circle-outline'}
             onPress={submit} loading={saving} disabled={!lines.length || !!moneyError || needsContact} />
+          {!editing && <InvoiceLink form={form} replace style={{ marginTop: 4 }} />}
         </Footer>
       )}
     >

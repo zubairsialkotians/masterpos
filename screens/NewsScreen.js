@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, Image, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from 'react-native';
+import { View, Image, FlatList, TouchableOpacity, RefreshControl, StyleSheet } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Loading, ErrorBox, Empty } from '../components/ui';
 import { usePaged } from '../components/useData';
 import { useAuth } from '../components/AuthContext';

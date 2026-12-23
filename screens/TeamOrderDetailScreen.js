@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Linking } from 'react-native';
+import { View, Linking } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Card, Loading, ErrorBox, SectionTitle, Button, Footer, s } from '../components/ui';
 import { OrderItems, OrderTotals, StatusBadge } from '../components/orders';
 import { useTeamActions } from '../components/team';

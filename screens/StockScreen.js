@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Modal, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
+import { View, Modal, TouchableOpacity, KeyboardAvoidingView } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Ionicons } from '@expo/vector-icons';
 import {

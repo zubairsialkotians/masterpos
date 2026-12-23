@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, RefreshControl, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { View, FlatList, TouchableOpacity, RefreshControl, StyleSheet, useWindowDimensions, Platform } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { SearchBar, Loading, ErrorBox, Empty, HScroll } from './ui';
 import { ProductCard, ProductImage } from './shop';
@@ -22,7 +23,7 @@ const colsFor = (screenW) => (screenW >= 1100 ? 7 : screenW >= 600 ? 5 : 3);
   onProductPress(p): tap on a card; onNamePress(p): tap on the name (staff: opens the product page); onSizes(p): "Choose size" on items with sizes
 */
 // catStyle: the app's own category look { wrap, img, text, active, activeText } (optional)
-export function Catalogue({ width, header, onProductPress, onNamePress, onSizes, onRefresh, bottomPadding = 30, maxWidth = 2000, catStyle = {} }) {
+export function Catalogue({ width, header, onProductPress, onNamePress, onSizes, onRefresh, onScan, bottomPadding = 30, maxWidth = 2000, catStyle = {} }) {
   const [category, setCategory] = useState(0);
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -84,7 +85,7 @@ export function Catalogue({ width, header, onProductPress, onNamePress, onSizes,
     <View style={[st.bar, { marginHorizontal: -pad, paddingHorizontal: pad }]}>
       <SearchBar value={search} onChangeText={setSearch} placeholder="Search by name or item code (SKU)"
         onFocus={() => setFocused(true)} onBlur={() => setTimeout(() => setFocused(false), 200)}
-        onKeyPress={onKey} onSubmitEditing={() => showSugg && pick(sugg[hi])} blurOnSubmit={false} testID="catalogue-search" />
+        onKeyPress={onKey} onSubmitEditing={() => showSugg && pick(sugg[hi])} blurOnSubmit={false} testID="catalogue-search" onScan={onScan} />
       {showSugg && (
         <View style={st.sugg} testID="search-suggestions">
           {sugg.map((x, i) => {

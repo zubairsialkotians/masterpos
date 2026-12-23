@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Modal, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Modal, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from './i18nText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
@@ -34,10 +35,11 @@ export function useHeldOrders() {
 export function useHoldCurrent() {
   const { shop, user } = useAuth();
   const cart = useCart();
-  return async (quiet = false) => {
+  // draft: the customer's details typed at checkout, kept with the held order
+  return async (quiet = false, draft = null) => {
     if (!cart.lines.length) return false;
     try {
-      await holdOrder(shop?.id || 0, { lines: cart.lines, draft: cart.draft, by: user?.name || '' });
+      await holdOrder(shop?.id || 0, { lines: cart.lines, draft: { ...cart.draft, ...(draft || {}) }, by: user?.name || '' });
       cart.clear();
       if (!quiet) Toast.show({ type: 'success', text1: 'Order held', text2: 'Resume it from "Held orders" on the order page.', visibilityTime: 3000 });
       return true;

@@ -134,11 +134,12 @@ export function buildBill(o, shop) {
         : { label: 'Your balance', value: 'Settled', bold: true, divider: !(Math.abs(prev) > 0.004 || L.this_order > 0.004) });
   }
   return {
-    title: 'BILL',
+    title: o.invoice ? 'INVOICE' : 'BILL',
     stamp: cancelled ? 'CANCELLED' : '',
     company: companyOf(shop),
     from: billHeaderLines(shop, o),
-    meta: [
+    // o.invoice: a bill for an order not placed yet (kept in Held orders): no status / payment
+    meta: o.invoice ? [['Invoice', o.order_no], ['Date', niceDate(o.created_at)]] : [
       ['Order', o.order_no],
       ['Date', niceDate(o.created_at)],
       ['Status', STATUS_LABELS[o.status] || o.status],

@@ -38,6 +38,8 @@ module.exports = {
       'expo-system-ui',
       // Product photos and shop logo (staff)
       ['expo-image-picker', { photosPermission: 'Choose photos for your products and shop logo.', cameraPermission: 'Take photos of your products.', microphonePermission: 'Speak orders to add items to the cart.' }],
+      // Scan product barcodes with the camera (item form)
+      ['expo-camera', { cameraPermission: 'Scan product barcodes and take photos of your products.', recordAudioAndroid: false }],
       // Voice ordering: the phone's own speech recogniser (Google on Android, Apple on iOS)
       ['expo-speech-recognition', {
         microphonePermission: 'Speak orders to add items to the cart.',

@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, Image, ScrollView, KeyboardAvoidingView, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { View, Image, ScrollView, KeyboardAvoidingView, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { Text } from '../components/i18nText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { Field, Button, Card } from '../components/ui';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { useAuth } from '../components/AuthContext';
 import { APP_NAME } from '../config';
 import { colors } from '../theme';
@@ -53,6 +55,7 @@ export default function LoginScreen({ navigation }) {
           <View style={st.ring}><Image source={require('../assets/adaptive-icon.png')} style={st.logo} /></View>
           <Text style={st.brand}>{APP_NAME}</Text>
           <Text style={st.tagline}>One app for every shop's team</Text>
+          <View style={{ marginTop: 14 }}><LanguageSwitch compact /></View>
         </View>
 
         <View style={st.body}>

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, Text, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import { Text } from './i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Footer, Button, Loading, ErrorBox } from './ui';
 import DocView from './DocView';

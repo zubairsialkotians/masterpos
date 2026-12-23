@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, Linking } from 'react-native';
+import { View, Linking } from 'react-native';
+import { Text } from '../components/i18nText';
 import Toast from 'react-native-toast-message';
 import { Screen, Card, KV, Button, ListItem, SectionTitle } from '../components/ui';
+import { LanguageSwitch } from '../components/LanguageSwitch';
 import { useAuth } from '../components/AuthContext';
 import { MenuSyncCard } from '../components/MenuSync';
 import { PrinterCard } from '../components/PrintBill';
@@ -54,6 +56,8 @@ export default function AccountScreen({ navigation }) {
 
       <SectionTitle>Layout</SectionTitle>
       <LayoutSwitch />
+      <SectionTitle>Language · زبان</SectionTitle>
+      <LanguageSwitch />
 
       {/* Owner / branch admin / cashier take orders from the menu: keep a copy on this device if they want */}
       {isSeller && (

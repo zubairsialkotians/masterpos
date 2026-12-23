@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '../components/i18nText';
 import { Screen, Card, Stat, StatGrid, DateRangeBar, BranchFilter, Loading, ErrorBox, Empty, LoadMore, Button, s } from '../components/ui';
 import { usePaged } from '../components/useData';
 import { api } from '../services/api';
