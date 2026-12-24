@@ -24,7 +24,7 @@ module.exports = {
     name,
     slug,
     owner: process.env.EXPO_OWNER || 'zbhaientheo',
-    version: '1.0.2',
+    version: '1.0.3',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
